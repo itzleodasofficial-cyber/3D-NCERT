@@ -1,0 +1,1649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brain Structure Quiz - 3D NCERT Explorer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #2c3e50, #3498db, #2980b9);
+            min-height: 100vh;
+            color: #ffffff;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Neural Network Background */
+        .neural-network {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: -1;
+        }
+
+        .neuron {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.03);
+            box-shadow: 0 0 20px rgba(147, 51, 234, 0.1);
+            animation: pulse 4s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 0.3;
+            }
+            50% {
+                transform: scale(1.2);
+                opacity: 0.6;
+            }
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            background: linear-gradient(45deg, #9333ea, #ff6b6b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.95;
+            color: #e0e0e0;
+        }
+
+        /* Sound Toggle Button */
+        .sound-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            transition: all 0.3s ease;
+            z-index: 1000;
+            box-shadow: 0 4px 15px rgba(147, 51, 234, 0.3);
+        }
+
+        .sound-toggle:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: scale(1.1);
+        }
+
+        .sound-toggle.muted {
+            opacity: 0.5;
+        }
+
+        /* Difficulty Selection Panel */
+        .difficulty-panel {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+            animation: fadeIn 1s ease;
+        }
+
+        .difficulty-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            width: 250px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .difficulty-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(147,51,234,0.1) 0%, rgba(147,51,234,0) 70%);
+            transform: scale(0);
+            transition: transform 0.5s ease;
+        }
+
+        .difficulty-card:hover::before {
+            transform: scale(1);
+        }
+
+        .difficulty-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .difficulty-card.selected {
+            background: rgba(147, 51, 234, 0.2);
+            border-color: #9333ea;
+            transform: scale(1.05);
+            box-shadow: 0 10px 25px rgba(147, 51, 234, 0.4);
+        }
+
+        .difficulty-title {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #ffffff;
+        }
+
+        .difficulty-description {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            color: #e0e0e0;
+        }
+
+        .start-btn {
+            background: linear-gradient(45deg, #9333ea, #ff6b6b);
+            color: #ffffff;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+            box-shadow: 0 4px 15px rgba(147, 51, 234, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .start-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .start-btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .start-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(147, 51, 234, 0.5);
+        }
+
+        .start-btn:disabled {
+            background: #666;
+            cursor: not-allowed;
+            transform: scale(1);
+            color: #999;
+        }
+
+        /* Quiz Container */
+        .quiz-container {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .progress-indicator {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .progress-label {
+            font-size: 1.1rem;
+            color: #9333ea;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .progress-bubble {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            color: #ffffff;
+            box-shadow: 0 2px 8px rgba(147, 51, 234, 0.3);
+        }
+
+        .progress-bubble.active {
+            background: linear-gradient(45deg, #9333ea, #ff6b6b);
+            color: #ffffff;
+            box-shadow: 0 0 15px rgba(147, 51, 234, 0.5);
+            animation: pulse 1.5s infinite;
+        }
+
+        .progress-bubble.completed {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: #ffffff;
+        }
+
+        .timer {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            color: #9333ea;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(147, 51, 234, 0.3);
+        }
+
+        .question-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.5s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .question-card::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            width: 50px;
+            height: 50px;
+            background: rgba(147, 51, 234, 0.1);
+            border-radius: 50%;
+        }
+
+        .question-card::after {
+            content: '';
+            position: absolute;
+            bottom: -20px;
+            right: -20px;
+            width: 100px;
+            height: 100px;
+            background: rgba(147, 51, 234, 0.05);
+            border-radius: 50%;
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            margin-bottom: 25px;
+            position: relative;
+            z-index: 1;
+            color: #ffffff;
+            line-height: 1.5;
+        }
+
+        .options-container {
+            display: grid;
+            gap: 15px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .option {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            color: #ffffff;
+        }
+
+        .option::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(147, 51, 234, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .option:hover::before {
+            left: 100%;
+        }
+
+        .option:hover:not(.disabled) {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            border-color: rgba(147, 51, 234, 0.5);
+        }
+
+        .option.selected {
+            background: rgba(147, 51, 234, 0.2);
+            border-color: #9333ea;
+        }
+
+        .option.correct {
+            background: rgba(76, 175, 80, 0.3);
+            border-color: #4CAF50;
+            animation: pulse 0.5s;
+        }
+
+        .option.incorrect {
+            background: rgba(244, 67, 54, 0.3);
+            border-color: #f44336;
+            animation: shake 0.5s;
+        }
+
+        .option.disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .option-letter {
+            background: rgba(255, 255, 255, 0.2);
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-weight: bold;
+            flex-shrink: 0;
+            color: #ffffff;
+        }
+
+        .quiz-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+
+        .action-btn {
+            background: rgba(255, 255, 255, 0.15);
+            color: #ffffff;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            position: relative;
+            overflow: hidden;
+            font-weight: 500;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .action-btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .action-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Explanation Section */
+        .explanation {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            display: none;
+            animation: fadeIn 0.5s ease;
+            position: relative;
+            overflow: hidden;
+            color: #e0e0e0;
+        }
+
+        .explanation.show {
+            display: block;
+        }
+
+        .explanation::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background: linear-gradient(to bottom, #4CAF50, #45a049);
+        }
+
+        /* Result Screen */
+        .result-container {
+            display: none;
+            text-align: center;
+            animation: fadeIn 0.8s ease;
+        }
+
+        .result-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 25px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(147,51,234,0.05) 0%, rgba(147,51,234,0) 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .score-display {
+            font-size: 3.5rem;
+            margin: 20px 0;
+            font-weight: bold;
+            background: linear-gradient(45deg, #9333ea, #ff6b6b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            position: relative;
+            z-index: 1;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .accuracy-container {
+            margin: 30px 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .circular-progress {
+            position: relative;
+            width: 180px;
+            height: 180px;
+            margin: 0 auto;
+        }
+
+        .circular-progress svg {
+            transform: rotate(-90deg);
+        }
+
+        .circular-progress circle {
+            fill: none;
+            stroke-width: 12;
+        }
+
+        .circular-progress .bg {
+            stroke: rgba(255, 255, 255, 0.1);
+        }
+
+        .circular-progress .progress {
+            stroke: #9333ea;
+            stroke-dasharray: 540;
+            stroke-dashoffset: 540;
+            transition: stroke-dashoffset 1.5s ease;
+        }
+
+        .percentage {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #9333ea;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            transition: transform 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+            background: linear-gradient(45deg, #9333ea, #ff6b6b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            opacity: 0.9;
+            color: #e0e0e0;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-weight: bold;
+            margin: 20px 0;
+            font-size: 1.3rem;
+            position: relative;
+            z-index: 1;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .badge.beginner {
+            background: linear-gradient(45deg, #FF9800, #F57C00);
+        }
+
+        .badge.good {
+            background: linear-gradient(45deg, #2196F3, #1976D2);
+        }
+
+        .badge.excellent {
+            background: linear-gradient(45deg, #4CAF50, #388E3C);
+            animation: pulse 2s infinite;
+        }
+
+        .result-actions {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Enhanced Scoreboard */
+        .scoreboard {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-top: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .scoreboard h3 {
+            color: #9333ea;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            text-align: center;
+        }
+
+        .score-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            margin: 10px 0;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .score-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+        }
+
+        .score-label {
+            font-size: 1.1rem;
+            color: #e0e0e0;
+        }
+
+        .score-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #9333ea;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(147, 51, 234, 0.7);
+            }
+            70% {
+                transform: scale(1.05);
+                box-shadow: 0 0 0 10px rgba(147, 51, 234, 0);
+            }
+            100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(147, 51, 234, 0);
+            }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+
+        /* Confetti Animation */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: #f0f;
+            position: absolute;
+            animation: confetti-fall 3s linear;
+        }
+
+        @keyframes confetti-fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .difficulty-card {
+                width: 100%;
+            }
+
+            .question-card {
+                padding: 20px;
+            }
+
+            .question-text {
+                font-size: 1.1rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .quiz-header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .progress-indicator {
+                justify-content: center;
+            }
+
+            .sound-toggle {
+                width: 40px;
+                height: 40px;
+                font-size: 1.2rem;
+            }
+
+            .score-display {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Neural Network Background -->
+    <div class="neural-network" id="neuralNetwork"></div>
+
+    <!-- Sound Toggle Button -->
+    <button class="sound-toggle" id="soundToggle" title="Toggle Sound">
+        <span id="soundIcon">🔊</span>
+    </button>
+
+    <div class="container">
+        <header>
+            <h1>🧠 Brain Structure Quiz</h1>
+            <p class="subtitle">Test your knowledge of the human brain - NCERT Class 10 Biology</p>
+        </header>
+
+        <!-- Difficulty Selection Panel -->
+        <section class="difficulty-panel" id="difficultyPanel">
+            <div class="difficulty-card" data-level="easy">
+                <div class="difficulty-title">
+                    <span>🧠</span> Easy
+                </div>
+                <p class="difficulty-description">Basic brain parts and identification</p>
+            </div>
+            <div class="difficulty-card" data-level="medium">
+                <div class="difficulty-title">
+                    <span>🧬</span> Medium
+                </div>
+                <p class="difficulty-description">Brain functions and processes</p>
+            </div>
+            <div class="difficulty-card" data-level="pro">
+                <div class="difficulty-title">
+                    <span>🔬</span> Pro
+                </div>
+                <p class="difficulty-description">Advanced neurobiology and disorders</p>
+            </div>
+        </section>
+
+        <button class="start-btn" id="startBtn" disabled>Start Quiz</button>
+
+        <!-- Quiz Container -->
+        <section class="quiz-container" id="quizContainer">
+            <div class="quiz-header">
+                <div class="progress-indicator">
+                    <span class="progress-label">Progress:</span>
+                    <div class="progress-bubble active" id="progressBubble1">1</div>
+                    <div class="progress-bubble" id="progressBubble2">2</div>
+                    <div class="progress-bubble" id="progressBubble3">3</div>
+                    <div class="progress-bubble" id="progressBubble4">4</div>
+                    <div class="progress-bubble" id="progressBubble5">5</div>
+                    <div class="progress-bubble" id="progressBubble6">6</div>
+                    <div class="progress-bubble" id="progressBubble7">7</div>
+                    <div class="progress-bubble" id="progressBubble8">8</div>
+                    <div class="progress-bubble" id="progressBubble9">9</div>
+                    <div class="progress-bubble" id="progressBubble10">10</div>
+                </div>
+                <div class="timer">
+                    <span>⏱️</span>
+                    <span id="timerDisplay">00:00</span>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="question-text" id="questionText"></div>
+                <div class="options-container" id="optionsContainer"></div>
+                <div class="explanation" id="explanation"></div>
+            </div>
+
+            <div class="quiz-actions">
+                <button class="action-btn" id="prevBtn" disabled>Previous</button>
+                <button class="action-btn" id="nextBtn" disabled>Next</button>
+            </div>
+        </section>
+
+        <!-- Result Container -->
+        <section class="result-container" id="resultContainer">
+            <div class="result-card">
+                <h2>Quiz Complete!</h2>
+                <div class="score-display" id="scoreDisplay">7 / 10</div>
+                
+                <div class="accuracy-container">
+                    <div class="circular-progress">
+                        <svg width="180" height="180">
+                            <circle class="bg" cx="90" cy="90" r="85"></circle>
+                            <circle class="progress" id="progressCircle" cx="90" cy="90" r="85"></circle>
+                        </svg>
+                        <div class="percentage" id="accuracyPercentage">70%</div>
+                    </div>
+                </div>
+
+                <div class="badge" id="performanceBadge">Good</div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="difficultyDisplay">Medium</div>
+                        <div class="stat-label">Difficulty Level</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="timeDisplay">02:45</div>
+                        <div class="stat-label">Time Taken</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="correctDisplay">7</div>
+                        <div class="stat-label">Correct Answers</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="incorrectDisplay">3</div>
+                        <div class="stat-label">Incorrect Answers</div>
+                    </div>
+                </div>
+
+                <div class="result-actions">
+                    <button class="action-btn" id="retryBtn">Retry Quiz</button>
+                    <button class="action-btn" id="changeDifficultyBtn">Change Difficulty</button>
+                </div>
+            </div>
+
+            <!-- Enhanced Scoreboard -->
+            <div class="scoreboard">
+                <h3>🧠 Detailed Scoreboard</h3>
+                <div class="score-item">
+                    <span class="score-label">Total Questions</span>
+                    <span class="score-value" id="totalQuestions">10</span>
+                </div>
+                <div class="score-item">
+                    <span class="score-label">Accuracy Rate</span>
+                    <span class="score-value" id="accuracyRate">70%</span>
+                </div>
+                <div class="score-item">
+                    <span class="score-label">Average Time per Question</span>
+                    <span class="score-value" id="avgTime">16.5s</span>
+                </div>
+                <div class="score-item">
+                    <span class="score-label">Performance Rating</span>
+                    <span class="score-value" id="performanceRating">Good</span>
+                </div>
+                <div class="score-item">
+                    <span class="score-label">Best Streak</span>
+                    <span class="score-value" id="bestStreak">5</span>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // Quiz Questions Database
+        const questionDatabase = {
+            easy: [
+                {
+                    question: "The largest part of the human brain is the:",
+                    options: ["Cerebellum", "Cerebrum", "Brainstem", "Hypothalamus"],
+                    correct: 1,
+                    explanation: "The cerebrum is the largest part of the human brain, responsible for higher cognitive functions."
+                },
+                {
+                    question: "The brain is divided into how many main lobes?",
+                    options: ["2", "3", "4", "5"],
+                    correct: 2,
+                    explanation: "The cerebrum is divided into four main lobes: frontal, parietal, temporal, and occipital lobes."
+                },
+                {
+                    question: "Which part of the brain controls balance and coordination?",
+                    options: ["Cerebrum", "Cerebellum", "Medulla", "Thalamus"],
+                    correct: 1,
+                    explanation: "The cerebellum controls balance, coordination, and fine motor control."
+                },
+                {
+                    question: "The outer layer of the brain is called the:",
+                    options: ["Dura mater", "Arachnoid mater", "Pia mater", "Gray matter"],
+                    correct: 0,
+                    explanation: "The dura mater is the tough outermost layer that protects the brain."
+                },
+                {
+                    question: "The fluid-filled cavities in the brain are called:",
+                    options: ["Ventricles", "Sulci", "Gyri", "Corpus callosum"],
+                    correct: 0,
+                    explanation: "The ventricles are fluid-filled cavities in the brain that contain cerebrospinal fluid."
+                },
+                {
+                    question: "Which structure connects the two cerebral hemispheres?",
+                    options: ["Corpus callosum", "Brainstem", "Cerebellum", "Thalamus"],
+                    correct: 0,
+                    explanation: "The corpus callosum is a thick band of nerve fibers connecting the two cerebral hemispheres."
+                },
+                {
+                    question: "The part of the brain that controls breathing and heart rate is:",
+                    options: ["Cerebrum", "Medulla oblongata", "Cerebellum", "Hypothalamus"],
+                    correct: 1,
+                    explanation: "The medulla oblongata (part of brainstem) controls vital functions like breathing and heart rate."
+                },
+                {
+                    question: "The gray matter of the brain consists mainly of:",
+                    options: ["Myelinated axons", "Neuron cell bodies", "Blood vessels", "White matter"],
+                    correct: 1,
+                    explanation: "Gray matter consists mainly of neuron cell bodies, dendrites, and unmyelinated axons."
+                },
+                {
+                    question: "Which lobe of the brain is primarily responsible for vision?",
+                    options: ["Frontal lobe", "Parietal lobe", "Temporal lobe", "Occipital lobe"],
+                    correct: 3,
+                    explanation: "The occipital lobe, located at the back of the brain, is primarily responsible for vision."
+                },
+                {
+                    question: "The protective layers surrounding the brain are collectively called:",
+                    options: ["Meninges", "Ventricles", "Sulci", "Gyri"],
+                    correct: 0,
+                    explanation: "The meninges (dura mater, arachnoid mater, and pia mater) are the three protective layers surrounding the brain."
+                }
+            ],
+            medium: [
+                {
+                    question: "The blood-brain barrier prevents:",
+                    options: ["Hormones from entering", "Nutrients from reaching", "Foreign substances from entering", "All of the above"],
+                    correct: 2,
+                    explanation: "The blood-brain barrier prevents harmful substances and pathogens from entering the brain while allowing essential nutrients to pass through."
+                },
+                {
+                    question: "Which neurotransmitter is associated with memory and learning?",
+                    options: ["Dopamine", "Acetylcholine", "Serotonin", "GABA"],
+                    correct: 1,
+                    explanation: "Acetylcholine is crucial for memory formation and learning processes in the brain."
+                },
+                {
+                    question: "The limbic system is involved in:",
+                    options: ["Logical reasoning", "Emotions and memory", "Motor coordination", "Language processing"],
+                    correct: 1,
+                    explanation: "The limbic system is involved in emotions, motivation, memory, and behavior."
+                },
+                {
+                    question: "The myelin sheath is produced by:",
+                    options: ["Neurons", "Astrocytes", "Oligodendrocytes", "Microglia"],
+                    correct: 2,
+                    explanation: "Oligodendrocytes produce the myelin sheath that insulates axons in the central nervous system."
+                },
+                {
+                    question: "Which brain wave is associated with deep sleep?",
+                    options: ["Alpha waves", "Beta waves", "Theta waves", "Delta waves"],
+                    correct: 3,
+                    explanation: "Delta waves are slow brain waves associated with deep, dreamless sleep."
+                },
+                {
+                    question: "The area of the brain responsible for speech production is:",
+                    options: ["Wernicke's area", "Broca's area", "Motor cortex", "Auditory cortex"],
+                    correct: 1,
+                    explanation: "Broca's area in the frontal lobe is responsible for speech production."
+                },
+                {
+                    question: "The thalamus acts as a:",
+                    options: ["Motor control center", "Sensory relay station", "Memory center", "Emotional center"],
+                    correct: 1,
+                    explanation: "The thalamus acts as a sensory relay station, directing information to appropriate brain areas."
+                },
+                {
+                    question: "Which glial cells are the macrophages of the CNS?",
+                    options: ["Astrocytes", "Oligodendrocytes", "Microglia", "Schwann cells"],
+                    correct: 2,
+                    explanation: "Microglia are the immune cells of the central nervous system, acting as macrophages."
+                },
+                {
+                    question: "The reticular activating system is responsible for:",
+                    options: ["Motor control", "Arousal and attention", "Sensory processing", "Memory consolidation"],
+                    correct: 1,
+                    explanation: "The reticular activating system regulates arousal, attention, and sleep-wake cycles."
+                },
+                {
+                    question: "The pineal gland produces:",
+                    options: ["Insulin", "Melatonin", "Thyroxine", "Adrenaline"],
+                    correct: 1,
+                    explanation: "The pineal gland produces melatonin, which regulates sleep-wake cycles."
+                }
+            ],
+            pro: [
+                {
+                    question: "Which of the following statements about brain plasticity is correct?",
+                    options: [
+                        "Brain plasticity only occurs in childhood",
+                        "It involves the formation of new neural connections",
+                        "It is limited to the hippocampus",
+                        "It decreases with age"
+                    ],
+                    correct: 1,
+                    explanation: "Brain plasticity involves the formation of new neural connections throughout life, though it decreases with age."
+                },
+                {
+                    question: "The blood supply to the brain is primarily through:",
+                    options: ["Two vertebral arteries", "Two carotid arteries", "Both A and B", "Only the vertebral arteries"],
+                    correct: 1,
+                    explanation: "The brain receives blood supply through two vertebral arteries and two carotid arteries (Circle of Willis)."
+                },
+                {
+                    question: "Which neurotransmitter deficiency is associated with Parkinson's disease?",
+                    options: ["Serotonin", "Dopamine", "GABA", "Glutamate"],
+                    correct: 1,
+                    explanation: "Dopamine deficiency in the substantia nigra is associated with Parkinson's disease symptoms."
+                },
+                {
+                    question: "The blood-brain barrier is formed by:",
+                    options: ["Astrocytes", "Ependymal cells", "Oligodendrocytes", "Microglia"],
+                    correct: 1,
+                    explanation: "The blood-brain barrier is formed by tight junctions between endothelial cells of brain capillaries, with astrocytes playing a supporting role."
+                },
+                {
+                    question: "Which of the following is NOT a function of the hypothalamus?",
+                    options: [
+                        "Temperature regulation",
+                        "Hunger and thirst",
+                        "Emotional responses",
+                        "Motor coordination"
+                    ],
+                    correct: 3,
+                    explanation: "Motor coordination is primarily a function of the cerebellum and motor cortex, not the hypothalamus."
+                },
+                {
+                    question: "The process of synaptic pruning occurs primarily:",
+                    options: ["During fetal development", "During adolescence", "In old age", "Only during learning"],
+                    correct: 1,
+                    explanation: "Synaptic pruning occurs primarily during adolescence, eliminating unused neural connections to optimize brain function."
+                },
+                {
+                    question: "Long-term potentiation is a mechanism for:",
+                    options: ["Synaptic depression", "Memory formation", "Neurotransmitter release", "Axon regeneration"],
+                    correct: 1,
+                    explanation: "Long-term potentiation (LTP) is a key mechanism underlying memory formation at the synaptic level."
+                },
+                {
+                    question: "Which brain region shows the greatest age-related decline?",
+                    options: ["Brainstem", "Cerebellum", "Frontal lobe", "Hippocampus"],
+                    correct: 3,
+                    explanation: "The hippocampus shows significant age-related decline, contributing to memory difficulties in older adults."
+                },
+                {
+                    question: "The glymphatic system is involved in:",
+                    options: ["Blood circulation", "Waste clearance", "Neurotransmitter synthesis", "Myelin production"],
+                    correct: 1,
+                    explanation: "The glymphatic system is a recently discovered waste clearance system that removes metabolic waste from the brain during sleep."
+                },
+                {
+                    question: "Which of the following best explains why the brain has folds (gyri and sulci)?",
+                    options: [
+                        "To increase surface area for blood vessels",
+                        "To allow for more complex neural connections",
+                        "To fit within the limited skull space",
+                        "To protect the brain from injury"
+                    ],
+                    correct: 1,
+                    explanation: "The brain has folds (gyri and sulci) primarily to increase surface area within the limited space of the skull, allowing for more complex neural connections."
+                }
+            ]
+        };
+
+        // Quiz State
+        let currentDifficulty = null;
+        let currentQuestionIndex = 0;
+        let selectedAnswers = [];
+        let questions = [];
+        let startTime = null;
+        let timerInterval = null;
+        let isAnswered = false;
+        let soundEnabled = true;
+        let currentStreak = 0;
+        let bestStreak = 0;
+
+        // Audio Context for sound effects
+        let audioContext = null;
+
+        // DOM Elements
+        const difficultyCards = document.querySelectorAll('.difficulty-card');
+        const startBtn = document.getElementById('startBtn');
+        const quizContainer = document.getElementById('quizContainer');
+        const resultContainer = document.getElementById('resultContainer');
+        const difficultyPanel = document.getElementById('difficultyPanel');
+        const progressIndicator = document.getElementById('progressIndicator');
+        const timerDisplay = document.getElementById('timerDisplay');
+        const questionText = document.getElementById('questionText');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const explanation = document.getElementById('explanation');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const retryBtn = document.getElementById('retryBtn');
+        const changeDifficultyBtn = document.getElementById('changeDifficultyBtn');
+        const soundToggle = document.getElementById('soundToggle');
+        const soundIcon = document.getElementById('soundIcon');
+
+        // Event Listeners
+        difficultyCards.forEach(card => {
+            card.addEventListener('click', () => selectDifficulty(card));
+        });
+
+        startBtn.addEventListener('click', startQuiz);
+        prevBtn.addEventListener('click', goToPreviousQuestion);
+        nextBtn.addEventListener('click', goToNextQuestion);
+        retryBtn.addEventListener('click', retryQuiz);
+        changeDifficultyBtn.addEventListener('click', changeDifficulty);
+        soundToggle.addEventListener('click', toggleSound);
+
+        // Initialize Audio Context
+        function initAudio() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        // Sound Effects
+        function playCorrectSound() {
+            if (!soundEnabled || !audioContext) return;
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            // Create a pleasant ascending chime
+            oscillator.frequency.setValueAtTime(523.25, audioContext.currentTime); // C5
+            oscillator.frequency.exponentialRampToValueAtTime(659.25, audioContext.currentTime + 0.1); // E5
+            oscillator.frequency.exponentialRampToValueAtTime(783.99, audioContext.currentTime + 0.2); // G5
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.5);
+            
+            // Add a second harmonic
+            const oscillator2 = audioContext.createOscillator();
+            const gainNode2 = audioContext.createGain();
+            
+            oscillator2.connect(gainNode2);
+            gainNode2.connect(audioContext.destination);
+            
+            oscillator2.frequency.setValueAtTime(1046.50, audioContext.currentTime); // C6
+            oscillator2.frequency.exponentialRampToValueAtTime(1318.51, audioContext.currentTime + 0.1); // E6
+            
+            gainNode2.gain.setValueAtTime(0.1, audioContext.currentTime);
+            gainNode2.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+            
+            oscillator2.start(audioContext.currentTime);
+            oscillator2.stop(audioContext.currentTime + 0.3);
+        }
+
+        function playWrongSound() {
+            if (!soundEnabled || !audioContext) return;
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            // Create a buzzer sound
+            oscillator.type = 'sawtooth';
+            oscillator.frequency.setValueAtTime(200, audioContext.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(100, audioContext.currentTime + 0.2);
+            
+            gainNode.gain.setValueAtTime(0.4, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.3);
+            
+            // Add a second buzzer for effect
+            const oscillator2 = audioContext.createOscillator();
+            const gainNode2 = audioContext.createGain();
+            
+            oscillator2.connect(gainNode2);
+            gainNode2.connect(audioContext.destination);
+            
+            oscillator2.type = 'square';
+            oscillator2.frequency.setValueAtTime(150, audioContext.currentTime);
+            oscillator2.frequency.exponentialRampToValueAtTime(80, audioContext.currentTime + 0.15);
+            
+            gainNode2.gain.setValueAtTime(0.2, audioContext.currentTime);
+            gainNode2.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.25);
+            
+            oscillator2.start(audioContext.currentTime);
+            oscillator2.stop(audioContext.currentTime + 0.25);
+        }
+
+        function playClickSound() {
+            if (!soundEnabled || !audioContext) return;
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(600, audioContext.currentTime + 0.05);
+            
+            gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.05);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.05);
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            soundIcon.textContent = soundEnabled ? '🔊' : '🔇';
+            soundToggle.classList.toggle('muted', !soundEnabled);
+            playClickSound();
+        }
+
+        // Initialize neural network background
+        function createNeuralNetwork() {
+            const neuralNetwork = document.getElementById('neuralNetwork');
+            const neuronCount = 12;
+            
+            for (let i = 0; i < neuronCount; i++) {
+                const neuron = document.createElement('div');
+                neuron.className = 'neuron';
+                
+                // Random size between 30px and 80px
+                const size = Math.random() * 50 + 30;
+                neuron.style.width = `${size}px`;
+                neuron.style.height = `${size}px`;
+                
+                // Random position
+                neuron.style.left = `${Math.random() * 100}%`;
+                neuron.style.top = `${Math.random() * 100}%`;
+                
+                // Random animation duration and delay
+                neuron.style.animationDuration = `${Math.random() * 4 + 3}s`;
+                neuron.style.animationDelay = `${Math.random() * 2}s`;
+                
+                neuralNetwork.appendChild(neuron);
+            }
+        }
+
+        // Functions
+        function selectDifficulty(card) {
+            initAudio();
+            playClickSound();
+            difficultyCards.forEach(c => c.classList.remove('selected'));
+            card.classList.add('selected');
+            currentDifficulty = card.dataset.level;
+            startBtn.disabled = false;
+        }
+
+        function startQuiz() {
+            if (!currentDifficulty) return;
+            
+            playClickSound();
+            
+            // Reset state
+            currentQuestionIndex = 0;
+            selectedAnswers = [];
+            questions = [...questionDatabase[currentDifficulty]];
+            startTime = Date.now();
+            isAnswered = false;
+            currentStreak = 0;
+            bestStreak = 0;
+            
+            // Hide difficulty panel and show quiz
+            difficultyPanel.style.display = 'none';
+            startBtn.style.display = 'none';
+            quizContainer.style.display = 'block';
+            resultContainer.style.display = 'none';
+            
+            // Reset progress bubbles
+            for (let i = 1; i <= 10; i++) {
+                const bubble = document.getElementById(`progressBubble${i}`);
+                bubble.classList.remove('active', 'completed');
+                if (i === 1) bubble.classList.add('active');
+            }
+            
+            // Start timer
+            startTimer();
+            
+            // Load first question
+            loadQuestion();
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                const elapsed = Math.floor((Date.now() - startTime) / 1000);
+                const minutes = Math.floor(elapsed / 60).toString().padStart(2, '0');
+                const seconds = (elapsed % 60).toString().padStart(2, '0');
+                timerDisplay.textContent = `${minutes}:${seconds}`;
+            }, 1000);
+        }
+
+        function stopTimer() {
+            clearInterval(timerInterval);
+        }
+
+        function loadQuestion() {
+            const question = questions[currentQuestionIndex];
+            isAnswered = false;
+            
+            // Update progress bubbles
+            for (let i = 1; i <= 10; i++) {
+                const bubble = document.getElementById(`progressBubble${i}`);
+                bubble.classList.remove('active');
+                if (i === currentQuestionIndex + 1) {
+                    bubble.classList.add('active');
+                }
+            }
+            
+            // Update question text
+            questionText.textContent = question.question;
+            
+            // Clear and populate options
+            optionsContainer.innerHTML = '';
+            question.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                optionElement.dataset.index = index;
+                
+                const optionLetter = document.createElement('div');
+                optionLetter.className = 'option-letter';
+                optionLetter.textContent = String.fromCharCode(65 + index); // A, B, C, D
+                
+                const optionText = document.createElement('div');
+                optionText.textContent = option;
+                
+                optionElement.appendChild(optionLetter);
+                optionElement.appendChild(optionText);
+                
+                // Add click event
+                optionElement.addEventListener('click', () => selectOption(index));
+                
+                optionsContainer.appendChild(optionElement);
+            });
+            
+            // Hide explanation
+            explanation.classList.remove('show');
+            
+            // Update button states
+            prevBtn.disabled = currentQuestionIndex === 0;
+            nextBtn.disabled = true;
+        }
+
+        function selectOption(index) {
+            if (isAnswered) return;
+            
+            playClickSound();
+            
+            // Mark as answered
+            isAnswered = true;
+            
+            // Store selected answer
+            selectedAnswers[currentQuestionIndex] = index;
+            
+            // Disable all options
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.classList.add('disabled');
+                opt.style.pointerEvents = 'none';
+            });
+            
+            // Mark selected option
+            document.querySelector(`.option[data-index="${index}"]`).classList.add('selected');
+            
+            // Check if answer is correct
+            const question = questions[currentQuestionIndex];
+            const isCorrect = index === question.correct;
+            
+            // Mark correct answer
+            document.querySelector(`.option[data-index="${question.correct}"]`).classList.add('correct');
+            
+            // Play appropriate sound
+            if (isCorrect) {
+                playCorrectSound();
+                currentStreak++;
+                if (currentStreak > bestStreak) {
+                    bestStreak = currentStreak;
+                }
+            } else {
+                playWrongSound();
+                currentStreak = 0;
+                document.querySelector(`.option[data-index="${index}"]`).classList.add('incorrect');
+                
+                // Show explanation
+                explanation.innerHTML = `<strong>Explanation:</strong> ${question.explanation}`;
+                explanation.classList.add('show');
+                
+                // Enable next button
+                nextBtn.disabled = false;
+            }
+            
+            // If correct, auto-advance to next question after a short delay
+            if (isCorrect) {
+                setTimeout(() => {
+                    // Mark current bubble as completed
+                    document.getElementById(`progressBubble${currentQuestionIndex + 1}`).classList.remove('active');
+                    document.getElementById(`progressBubble${currentQuestionIndex + 1}`).classList.add('completed');
+                    
+                    if (currentQuestionIndex < questions.length - 1) {
+                        currentQuestionIndex++;
+                        loadQuestion();
+                    } else {
+                        // Quiz completed
+                        showResults();
+                    }
+                }, 1000);
+            }
+        }
+
+        function goToPreviousQuestion() {
+            playClickSound();
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                loadQuestion();
+            }
+        }
+
+        function goToNextQuestion() {
+            playClickSound();
+            if (currentQuestionIndex < questions.length - 1) {
+                // Mark current bubble as completed
+                document.getElementById(`progressBubble${currentQuestionIndex + 1}`).classList.remove('active');
+                document.getElementById(`progressBubble${currentQuestionIndex + 1}`).classList.add('completed');
+                
+                currentQuestionIndex++;
+                loadQuestion();
+            } else {
+                // Quiz completed
+                showResults();
+            }
+        }
+
+        function showResults() {
+            // Stop timer
+            stopTimer();
+            
+            // Calculate score
+            let correctCount = 0;
+            selectedAnswers.forEach((answer, index) => {
+                if (answer === questions[index].correct) {
+                    correctCount++;
+                }
+            });
+            
+            const score = correctCount;
+            const totalQuestions = questions.length;
+            const accuracy = Math.round((score / totalQuestions) * 100);
+            const timeTaken = Math.floor((Date.now() - startTime) / 1000);
+            const minutes = Math.floor(timeTaken / 60).toString().padStart(2, '0');
+            const seconds = (timeTaken % 60).toString().padStart(2, '0');
+            const avgTimePerQuestion = (timeTaken / totalQuestions).toFixed(1);
+            
+            // Hide quiz and show results
+            quizContainer.style.display = 'none';
+            resultContainer.style.display = 'block';
+            
+            // Update result display
+            document.getElementById('scoreDisplay').textContent = `${score} / ${totalQuestions}`;
+            document.getElementById('accuracyPercentage').textContent = `${accuracy}%`;
+            document.getElementById('difficultyDisplay').textContent = currentDifficulty.charAt(0).toUpperCase() + currentDifficulty.slice(1);
+            document.getElementById('timeDisplay').textContent = `${minutes}:${seconds}`;
+            document.getElementById('correctDisplay').textContent = score;
+            document.getElementById('incorrectDisplay').textContent = totalQuestions - score;
+            
+            // Update scoreboard
+            document.getElementById('totalQuestions').textContent = totalQuestions;
+            document.getElementById('accuracyRate').textContent = `${accuracy}%`;
+            document.getElementById('avgTime').textContent = `${avgTimePerQuestion}s`;
+            document.getElementById('bestStreak').textContent = bestStreak;
+            
+            // Set performance badge and rating
+            const badgeElement = document.getElementById('performanceBadge');
+            const ratingElement = document.getElementById('performanceRating');
+            
+            if (score <= 4) {
+                badgeElement.textContent = 'Beginner';
+                badgeElement.className = 'badge beginner';
+                ratingElement.textContent = 'Beginner';
+            } else if (score <= 7) {
+                badgeElement.textContent = 'Good';
+                badgeElement.className = 'badge good';
+                ratingElement.textContent = 'Good';
+            } else {
+                badgeElement.textContent = 'Excellent';
+                badgeElement.className = 'badge excellent';
+                ratingElement.textContent = 'Excellent';
+                
+                // Add confetti for excellent performance
+                createConfetti();
+                // Play celebration sound
+                if (soundEnabled) {
+                    setTimeout(() => playCorrectSound(), 200);
+                    setTimeout(() => playCorrectSound(), 400);
+                    setTimeout(() => playCorrectSound(), 600);
+                }
+            }
+            
+            // Animate circular progress
+            setTimeout(() => {
+                const circle = document.getElementById('progressCircle');
+                const circumference = 2 * Math.PI * 85;
+                const offset = circumference - (accuracy / 100) * circumference;
+                circle.style.strokeDashoffset = offset;
+            }, 100);
+        }
+
+        function createConfetti() {
+            const colors = ['#9333ea', '#ff6b6b', '#4CAF50', '#45a049', '#388E3C', '#2196F3', '#1976D2', '#FF9800', '#F57C00', '#f44336', '#e91e63', '#9c27b0', '#673ab7', '#3f51b5', '#2196f3', '#03a9f4', '#00bcd4', '#009688', '#8bc34a', '#cddc39', '#ffeb3b', '#ffc107', '#ff9800', '#ff5722'];
+            
+            for (let i = 0; i < 100; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                    document.body.appendChild(confetti);
+                    
+                    setTimeout(() => {
+                        confetti.remove();
+                    }, 5000);
+                }, i * 30);
+            }
+        }
+
+        function retryQuiz() {
+            playClickSound();
+            startQuiz();
+        }
+
+        function changeDifficulty() {
+            playClickSound();
+            // Reset UI
+            resultContainer.style.display = 'none';
+            difficultyPanel.style.display = 'flex';
+            startBtn.style.display = 'block';
+            
+            // Reset selection
+            difficultyCards.forEach(card => {
+                card.classList.remove('selected');
+            });
+            currentDifficulty = null;
+            startBtn.disabled = true;
+        }
+
+        // Initialize the page
+        window.addEventListener('load', () => {
+            createNeuralNetwork();
+        });
+
+        // Initialize audio on first user interaction
+        document.addEventListener('click', function initAudioOnFirstClick() {
+            initAudio();
+            document.removeEventListener('click', initAudioOnFirstClick);
+        }, { once: true });
+    </script>
+</body>
+</html>

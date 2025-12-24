@@ -1,0 +1,1599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D NCERT Explorer - Learn with Interactive 3D Models</title>
+    <!-- External Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ==========================================
+           CSS VARIABLES & GLOBAL STYLES
+           ========================================== */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-gradient: linear-gradient(135deg, #ffffff 0%, #f5f5f5 50%, #ffffff 100%);
+            --secondary-gradient: linear-gradient(180deg, #ffffff 0%, #f5f5f5 100%);
+            --card-gradient: linear-gradient(135deg, rgba(0, 33, 71, 0.05), rgba(0, 33, 71, 0.08));
+            --text-light: #002147;
+            --text-dark: #002147;
+            --accent-blue: #7c3aed;
+            --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.1);
+            --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.08);
+            --shadow-sm: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        body.dark-mode {
+            --text-light: #1a1a1a;
+            --text-dark: #ffffff;
+            --primary-gradient: linear-gradient(135deg, #0d2344 0%, #1a3a52 50%, #2d5a7b 100%);
+            --secondary-gradient: linear-gradient(180deg, #0d2344 0%, #1a3a52 100%);
+        }
+
+        body {
+            font-family: 'Poppins', 'Inter', sans-serif;
+            background: var(--primary-gradient);
+            color: var(--text-light);
+            overflow-x: hidden;
+            transition: background 0.3s ease, color 0.3s ease;
+            min-height: 100vh;
+        }
+
+        /* ==========================================
+           ANIMATIONS
+           ========================================== */
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes glowPulse {
+            0%, 100% {
+                box-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
+            }
+            50% {
+                box-shadow: 0 0 40px rgba(0, 212, 255, 0.8);
+            }
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes glowingSearchBar {
+            0%, 100% {
+                box-shadow: 0 0 20px rgba(124, 58, 237, 0.4), inset 0 0 20px rgba(124, 58, 237, 0.1);
+                border-color: #7c3aed;
+            }
+            50% {
+                box-shadow: 0 0 40px rgba(124, 58, 237, 0.8), inset 0 0 30px rgba(124, 58, 237, 0.2);
+                border-color: #a78bfa;
+            }
+        }
+
+        /* ==========================================
+           HEADER STYLES
+           ========================================== */
+
+        header {
+            padding: 2rem 1rem;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.8);
+            border-bottom: 1px solid rgba(0, 33, 71, 0.1);
+            animation: slideInDown 0.8s ease;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            flex: 1;
+            text-align: center;
+        }
+
+        .logo {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #7c3aed, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: scaleIn 0.8s ease;
+            cursor: pointer;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .logo:hover {
+            animation: glowPulse 2s ease infinite;
+        }
+
+        /* ==========================================
+           SEARCH SECTION STYLES
+           ========================================== */
+
+        .search-section {
+            padding: 3rem 1rem;
+            animation: fadeIn 1s ease;
+        }
+
+        .search-container {
+            max-width: 600px;
+            margin: 0 auto;
+            position: relative;
+            animation: slideInDown 1s ease;
+            display: flex;
+            align-items: center;
+            gap: 0;
+        }
+
+        .search-wrapper {
+            position: relative;
+            width: 100%;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-bar {
+            width: 100%;
+            padding: 1.2rem 1.5rem;
+            border: 2px solid #7c3aed;
+            border-radius: 50px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            font-size: 1rem;
+            color: var(--text-light);
+            outline: none;
+            transition: all 0.3s ease;
+            font-family: 'Poppins', sans-serif;
+            animation: glowingSearchBar 2s ease-in-out infinite;
+            box-shadow: 0 0 20px rgba(124, 58, 237, 0.4);
+            padding-right: 4rem;
+        }
+
+        .search-bar::placeholder {
+            color: rgba(0, 33, 71, 0.5);
+        }
+
+        .search-bar:hover {
+            border-color: #a78bfa;
+            background: rgba(255, 255, 255, 0.98);
+            box-shadow: 0 0 30px rgba(124, 58, 237, 0.6), inset 0 0 20px rgba(124, 58, 237, 0.15);
+        }
+
+        .search-bar:focus {
+            border-color: #7c3aed;
+            background: rgba(255, 255, 255, 1);
+            box-shadow: 0 0 50px rgba(124, 58, 237, 1), inset 0 0 30px rgba(124, 58, 237, 0.2);
+        }
+
+        /* ==========================================
+           CAMERA BUTTON STYLES
+           ========================================== */
+
+        .camera-btn {
+            position: absolute;
+            right: 0;
+            top: 0;
+            height: 100%;
+            background: none;
+            border: none;
+            color: #7c3aed;
+            font-size: 1.3rem;
+            cursor: pointer;
+            padding: 0 1.5rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .camera-btn:hover {
+            color: #a78bfa;
+            transform: scale(1.15);
+        }
+
+        .camera-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* ==========================================
+           CAMERA MODAL STYLES
+           ========================================== */
+
+        .camera-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .camera-modal.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .camera-modal-content {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2rem;
+        }
+
+        .camera-title {
+            color: white;
+            font-size: 1.8rem;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        #cameraFeed {
+            width: 90vw;
+            max-width: 500px;
+            height: auto;
+            border-radius: 15px;
+            box-shadow: 0 0 40px rgba(124, 58, 237, 0.6);
+            border: 3px solid #7c3aed;
+        }
+
+        #canvas {
+            display: none;
+        }
+
+        .camera-controls {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .camera-capture-btn,
+        .camera-close-btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Poppins', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .camera-capture-btn {
+            background: linear-gradient(135deg, #7c3aed, #a78bfa);
+            color: white;
+            box-shadow: 0 0 20px rgba(124, 58, 237, 0.5);
+        }
+
+        .camera-capture-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(124, 58, 237, 0.8);
+        }
+
+        .camera-capture-btn:active {
+            transform: scale(0.95);
+        }
+
+        .camera-upload-btn {
+            background: linear-gradient(135deg, #10b981, #34d399);
+            color: white;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.5);
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Poppins', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .camera-upload-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(16, 185, 129, 0.8);
+        }
+
+        .camera-upload-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .camera-file-btn {
+            background: linear-gradient(135deg, #3b82f6, #60a5fa);
+            color: white;
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.5);
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Poppins', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .camera-file-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(59, 130, 246, 0.8);
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .processing-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        .processing-overlay.active {
+            display: flex;
+        }
+
+        .processing-content {
+            text-align: center;
+            color: white;
+        }
+
+        .processing-spinner {
+            font-size: 3rem;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .processing-text {
+            margin-top: 1rem;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .camera-close-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .camera-close-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.6);
+            transform: scale(1.05);
+        }
+
+        /* ==========================================
+           CLASS NAVIGATION STYLES
+           ========================================== */
+
+        .class-nav {
+            padding: 2rem 1rem;
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            animation: slideInUp 1s ease;
+        }
+
+        .class-btn {
+            padding: 0.8rem 1.8rem;
+            border: 2px solid #7c3aed;
+            background: rgba(124, 58, 237, 0.1);
+            color: var(--text-light);
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Poppins', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .class-btn:hover {
+            background: linear-gradient(135deg, rgba(124, 58, 237, 0.3), rgba(167, 139, 250, 0.3));
+            border-color: #7c3aed;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(124, 58, 237, 0.3);
+        }
+
+        .class-btn.active {
+            background: linear-gradient(135deg, #7c3aed, #a78bfa);
+            border-color: #7c3aed;
+            color: white;
+            box-shadow: 0 0 30px rgba(124, 58, 237, 0.6);
+        }
+
+        .class-btn {
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        /* ==========================================
+           SECTION STYLES
+           ========================================== */
+
+        .section {
+            padding: 4rem 1rem;
+            animation: slideInUp 0.8s ease;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 3rem;
+            background: linear-gradient(135deg, #7c3aed, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 1px;
+        }
+
+        /* ==========================================
+           CARDS CONTAINER STYLES
+           ========================================== */
+
+        .cards-container {
+            display: flex;
+            gap: 2rem;
+            overflow-x: auto;
+            padding: 1rem;
+            scroll-behavior: smooth;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .cards-container::-webkit-scrollbar {
+            height: 8px;
+        }
+
+        .cards-container::-webkit-scrollbar-track {
+            background: rgba(124, 58, 237, 0.1);
+            border-radius: 10px;
+        }
+
+        .cards-container::-webkit-scrollbar-thumb {
+            background: rgba(124, 58, 237, 0.5);
+            border-radius: 10px;
+        }
+
+        .cards-container::-webkit-scrollbar-thumb:hover {
+            background: rgba(124, 58, 237, 0.7);
+        }
+
+        /* ==========================================
+           CARD STYLES
+           ========================================== */
+
+        .card {
+            flex: 0 0 280px;
+            background: var(--card-gradient);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(124, 58, 237, 0.3);
+            border-radius: 20px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            animation: scaleIn 0.6s ease;
+            cursor: pointer;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(124, 58, 237, 0.2), transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .card:hover::before {
+            opacity: 1;
+        }
+
+        .card:hover {
+            transform: translateY(-15px);
+            box-shadow: 0 30px 50px rgba(124, 58, 237, 0.3);
+            border-color: rgba(124, 58, 237, 0.6);
+            background: var(--card-gradient);
+        }
+
+        .card-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, rgba(124, 58, 237, 0.2), rgba(167, 139, 250, 0.2));
+            border-radius: 15px;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.5rem;
+            transition: transform 0.4s ease;
+        }
+
+        .card:hover .card-image {
+            transform: scale(1.1);
+        }
+
+        .card-name {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-light);
+            margin-top: 1rem;
+        }
+
+        /* ==========================================
+           FOOTER STYLES
+           ========================================== */
+
+        footer {
+            background: rgba(255, 255, 255, 0.5);
+            border-top: 1px solid rgba(124, 58, 237, 0.2);
+            padding: 2rem 1rem;
+            text-align: center;
+            margin-top: 4rem;
+            animation: fadeIn 1s ease;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            color: #7c3aed;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            color: #7c3aed;
+            text-shadow: 0 0 10px rgba(124, 58, 237, 0.5);
+            transform: translateY(-3px);
+        }
+
+        .footer-text {
+            color: rgba(0, 33, 71, 0.7);
+            font-size: 0.95rem;
+        }
+
+        /* ==========================================
+           RESPONSIVE DESIGN
+           ========================================== */
+
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 1rem;
+                padding: 1.5rem 1rem;
+            }
+
+            .logo {
+                font-size: 1.8rem;
+            }
+
+            .search-section {
+                padding: 2rem 1rem;
+            }
+
+            .class-nav {
+                gap: 0.8rem;
+            }
+
+            .class-btn {
+                padding: 0.6rem 1.2rem;
+                font-size: 0.9rem;
+            }
+
+            .section {
+                padding: 3rem 1rem;
+            }
+
+            .section-title {
+                font-size: 1.8rem;
+                margin-bottom: 2rem;
+            }
+
+            .cards-container {
+                gap: 1.5rem;
+                padding: 0.5rem;
+            }
+
+            .card {
+                flex: 0 0 220px;
+            }
+
+            .footer-links {
+                gap: 1rem;
+                font-size: 0.9rem;
+            }
+
+            .camera-title {
+                font-size: 1.5rem;
+            }
+
+            .camera-capture-btn,
+            .camera-close-btn {
+                padding: 0.8rem 1.5rem;
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .logo {
+                font-size: 1.4rem;
+                letter-spacing: 1px;
+            }
+
+            .section-title {
+                font-size: 1.5rem;
+            }
+
+            .card {
+                flex: 0 0 180px;
+            }
+
+            .card-image {
+                height: 150px;
+                font-size: 2.5rem;
+            }
+
+            .cards-container {
+                gap: 1rem;
+            }
+
+            .camera-title {
+                font-size: 1.3rem;
+            }
+
+            .camera-capture-btn,
+            .camera-close-btn {
+                padding: 0.7rem 1.2rem;
+                font-size: 0.85rem;
+            }
+        }
+
+        /* Search Results Dropdown */
+        .search-results {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 2px solid #7c3aed;
+            border-top: none;
+            border-radius: 0 0 20px 20px;
+            max-height: 400px;
+            overflow-y: auto;
+            z-index: 1000;
+            display: none;
+            box-shadow: 0 10px 30px rgba(124, 58, 237, 0.2);
+        }
+        .search-results.active { display: block; }
+        .search-result-item {
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            border-bottom: 1px solid rgba(124, 58, 237, 0.1);
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .search-result-item:hover {
+            background: rgba(124, 58, 237, 0.1);
+        }
+        .search-result-item:last-child { border-bottom: none; }
+        .search-result-icon { font-size: 1.5rem; }
+        .search-result-info { flex: 1; }
+        .search-result-name { font-weight: 600; color: var(--text-light); }
+        .search-result-class {
+            font-size: 0.8rem;
+            color: #7c3aed;
+            background: rgba(124, 58, 237, 0.1);
+            padding: 0.2rem 0.5rem;
+            border-radius: 10px;
+            margin-top: 0.3rem;
+            display: inline-block;
+        }
+        .no-search-results {
+            padding: 1.5rem;
+            text-align: center;
+            color: rgba(0, 33, 71, 0.6);
+        }
+
+        /* Settings Button Styles */
+        .settings-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #7c3aed, #a78bfa);
+            border: none;
+            color: white;
+            font-size: 1.4rem;
+            cursor: pointer;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 20px rgba(124, 58, 237, 0.4);
+            transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55), box-shadow 0.3s ease;
+        }
+        .settings-btn:hover {
+            box-shadow: 0 8px 30px rgba(124, 58, 237, 0.6);
+        }
+        .settings-btn.active {
+            transform: rotate(180deg);
+        }
+        .settings-btn i {
+            transition: transform 0.5s ease;
+        }
+        .settings-btn.active i {
+            transform: rotate(180deg);
+        }
+
+        /* Settings Panel Styles */
+        .settings-panel {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            width: 320px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+            z-index: 999;
+            padding: 1.5rem;
+            transform: translateX(400px) scale(0.8);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            pointer-events: none;
+        }
+        .settings-panel.active {
+            transform: translateX(0) scale(1);
+            opacity: 1;
+            pointer-events: all;
+        }
+        .settings-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--text-light);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .settings-section {
+            margin-bottom: 1.5rem;
+        }
+        .settings-section-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: rgba(0, 33, 71, 0.7);
+            margin-bottom: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Theme Presets */
+        .theme-presets {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.8rem;
+        }
+        .theme-preset {
+            width: 100%;
+            aspect-ratio: 1;
+            border-radius: 12px;
+            border: 3px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .theme-preset:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        .theme-preset.active {
+            border-color: #333;
+        }
+        .theme-preset.active::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        /* Custom Gradient Creator */
+        .gradient-creator {
+            background: rgba(124, 58, 237, 0.05);
+            border-radius: 15px;
+            padding: 1rem;
+        }
+        .color-picker-row {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 0.8rem;
+        }
+        .color-picker-label {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            min-width: 80px;
+        }
+        .color-picker-input {
+            flex: 1;
+            height: 40px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            padding: 0;
+            background: none;
+        }
+        .color-picker-input::-webkit-color-swatch-wrapper {
+            padding: 0;
+        }
+        .color-picker-input::-webkit-color-swatch {
+            border: none;
+            border-radius: 10px;
+        }
+        .gradient-preview {
+            height: 60px;
+            border-radius: 12px;
+            margin: 1rem 0;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .apply-gradient-btn {
+            width: 100%;
+            padding: 0.8rem;
+            background: linear-gradient(135deg, #7c3aed, #a78bfa);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Poppins', sans-serif;
+        }
+        .apply-gradient-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(124, 58, 237, 0.4);
+        }
+        .reset-btn {
+            width: 100%;
+            padding: 0.6rem;
+            background: transparent;
+            color: #7c3aed;
+            border: 2px solid #7c3aed;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Poppins', sans-serif;
+            margin-top: 0.5rem;
+        }
+        .reset-btn:hover {
+            background: rgba(124, 58, 237, 0.1);
+        }
+
+        @media (max-width: 480px) {
+            .settings-panel {
+                width: calc(100% - 40px);
+                right: 20px;
+                left: 20px;
+            }
+            .settings-btn {
+                width: 45px;
+                height: 45px;
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="header-content">
+            <h1 class="logo">🎓 3D NCERT EXPLORER</h1>
+        </div>
+    </header>
+
+    <!-- Settings Button -->
+    <button class="settings-btn" id="settingsBtn" title="Settings">
+        <i class="fas fa-cog"></i>
+    </button>
+
+    <!-- Settings Panel -->
+    <div class="settings-panel" id="settingsPanel">
+        <h3 class="settings-title"><i class="fas fa-palette"></i> Theme Settings</h3>
+        
+        <div class="settings-section">
+            <div class="settings-section-title">Preset Themes</div>
+            <div class="theme-presets">
+                <div class="theme-preset active" data-theme="default" style="background: linear-gradient(135deg, #7c3aed, #a78bfa);" title="Purple (Default)"></div>
+                <div class="theme-preset" data-theme="ocean" style="background: linear-gradient(135deg, #0077b6, #00b4d8);" title="Ocean Blue"></div>
+                <div class="theme-preset" data-theme="sunset" style="background: linear-gradient(135deg, #f72585, #b5179e);" title="Sunset Pink"></div>
+                <div class="theme-preset" data-theme="forest" style="background: linear-gradient(135deg, #2d6a4f, #40916c);" title="Forest Green"></div>
+                <div class="theme-preset" data-theme="fire" style="background: linear-gradient(135deg, #e63946, #f77f00);" title="Fire"></div>
+                <div class="theme-preset" data-theme="midnight" style="background: linear-gradient(135deg, #1a1a2e, #4a4e69);" title="Midnight"></div>
+                <div class="theme-preset" data-theme="gold" style="background: linear-gradient(135deg, #b8860b, #ffd700);" title="Gold"></div>
+                <div class="theme-preset" data-theme="teal" style="background: linear-gradient(135deg, #008080, #20b2aa);" title="Teal"></div>
+            </div>
+        </div>
+
+        <div class="settings-section">
+            <div class="settings-section-title">Create Custom Gradient</div>
+            <div class="gradient-creator">
+                <div class="color-picker-row">
+                    <span class="color-picker-label">Color 1:</span>
+                    <input type="color" class="color-picker-input" id="color1" value="#7c3aed">
+                </div>
+                <div class="color-picker-row">
+                    <span class="color-picker-label">Color 2:</span>
+                    <input type="color" class="color-picker-input" id="color2" value="#a78bfa">
+                </div>
+                <div class="gradient-preview" id="gradientPreview" style="background: linear-gradient(135deg, #7c3aed, #a78bfa);"></div>
+                <button class="apply-gradient-btn" id="applyGradient">
+                    <i class="fas fa-check"></i> Apply Custom Theme
+                </button>
+                <button class="reset-btn" id="resetTheme">
+                    <i class="fas fa-undo"></i> Reset to Default
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search Section -->
+    <section class="search-section">
+        <div class="search-container">
+            <div class="search-wrapper">
+                <input 
+                    type="text" 
+                    class="search-bar" 
+                    placeholder="Search diagrams across all classes..."
+                    id="searchInput"
+                >
+                <button class="camera-btn" id="cameraBtn" title="Scan 2D Diagram">
+                    <i class="fas fa-camera"></i>
+                </button>
+                <div class="search-results" id="searchResults"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Camera Modal -->
+    <div class="camera-modal" id="cameraModal">
+        <div class="camera-modal-content">
+            <h2 class="camera-title">📸 Scan 2D NCERT Diagram</h2>
+            <video id="cameraFeed" autoplay playsinline></video>
+            <canvas id="canvas"></canvas>
+            <div class="camera-controls">
+                <button class="camera-capture-btn" id="captureBtn">
+                    <i class="fas fa-circle"></i> Capture & Scan
+                </button>
+                <button class="camera-file-btn" id="fileUploadBtn">
+                    <i class="fas fa-file-upload"></i> Upload Image
+                </button>
+                <button class="camera-close-btn" id="closeCameraBtn">
+                    <i class="fas fa-times"></i> Close
+                </button>
+            </div>
+            <input type="file" id="fileInput" accept="image/*">
+        </div>
+    </div>
+
+    <!-- Class Navigation -->
+    <nav class="class-nav">
+        <a href="class8.html" class="class-btn" data-class="8">Class 8</a>
+        <a href="class9.html" class="class-btn" data-class="9">Class 9</a>
+        <a href="class10.html" class="class-btn" data-class="10">Class 10</a>
+        <a href="class11.html" class="class-btn" data-class="11">Class 11</a>
+        <a href="class12.html" class="class-btn" data-class="12">Class 12</a>
+    </nav>
+
+    <!-- Biology Section -->
+    <section class="section">
+        <h2 class="section-title">🧬 Popular Biology Diagrams</h2>
+        <div class="cards-container">
+            <a class="card" href="human-heart.html">
+                <div class="card-image" style="padding:0; overflow:hidden;">
+                    <!-- Placeholder image for Human Heart diagram -->
+                    <img src="assets/images/human-heart-placeholder.png" alt="Human Heart diagram" style="width:100%; height:100%; object-fit:cover; display:block;" />
+                </div>
+                <div class="card-name">Human Heart</div>
+            </a>
+            <a class="card" href="plant-cell.html">
+                <div class="card-image" style="padding:0; overflow:hidden;">
+                    <img src="assets/images/plant_cell.png" alt="Plant Cell diagram" style="width:100%; height:100%; object-fit:cover; display:block;" />
+                </div>
+                <div class="card-name">Plant Cell</div>
+            </a>
+            <a class="card" href="human-eye.html">
+                <div class="card-image" style="padding:0; overflow:hidden;">    
+                <img src="assets/images/eye.png" alt="Human Heart diagram" style="width:100%; height:100%; object-fit:cover; display:block;" />
+                </div>
+                <div class="card-name">Human Eye</div>
+            </a>
+            <a class="card" href="skeletal-system.html">
+                <div class="card-image"style="padding:0; overflow:hidden;">
+                    <img src="assets/images/skeletal_system.png" alt="Skeletal System diagram" style="width:100%; height:100%; object-fit:cover; display:block;" />
+                </div>
+                <div class="card-name">Skeletal System</div>
+            </a>
+            <a class="card" href="brain-structure.html">
+                <div class="card-image" style="padding:0; overflow:hidden;">
+                    <img src="assets/images/brain.png" alt="Brain Structure diagram" style="width:100%; height:100%; object-fit:cover; display:block;" />
+
+                </div>
+                <div class="card-name">Brain Structure</div>
+            </a>
+        </div>
+    </section>
+
+    <!-- Physics Section -->
+    <section class="section">
+        <h2 class="section-title">⚡ Popular Physics Diagrams</h2>
+        <div class="cards-container">
+            <div class="card">
+                <div class="card-image">🔌</div>
+                <div class="card-name">Electric Circuit</div>
+            </div>
+            <div class="card">
+                <div class="card-image">🔍</div>
+                <div class="card-name">Lens Diagram</div>
+            </div>
+            <div class="card">
+                <div class="card-image">⏰</div>
+                <div class="card-name">Pendulum Motion</div>
+            </div>
+            <div class="card">
+                <div class="card-image">🌊</div>
+                <div class="card-name">Wave Propagation</div>
+            </div>
+            <div class="card">
+                <div class="card-image">🔭</div>
+                <div class="card-name">Light Reflection</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Chemistry Section -->
+    <section class="section">
+        <h2 class="section-title">⚗️ Popular Chemistry Diagrams</h2>
+        <div class="cards-container">
+            <div class="card">
+                <div class="card-image">⚛️</div>
+                <div class="card-name">Atomic Structure</div>
+            </div>
+            <div class="card">
+                <div class="card-image">🧪</div>
+                <div class="card-name">Periodic Table Model</div>
+            </div>
+            <div class="card">
+                <div class="card-image">🔗</div>
+                <div class="card-name">Chemical Bonding</div>
+            </div>
+            <div class="card">
+                <div class="card-image">💧</div>
+                <div class="card-name">Molecular Structure</div>
+            </div>
+            <div class="card">
+                <div class="card-image">🌡️</div>
+                <div class="card-name">Chemical Reactions</div>
+            </div>
+        </div>
+    </section>
+
+    
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-links">
+                <a href="about.html">About Us</a>
+                <a href="contact.html">Contact</a>
+                <a href="privacy.html">Privacy Policy</a>
+                <a href="terms.html">Terms of Service</a>
+            </div>
+            <p class="footer-text">© 2025 3D NCERT Explorer. All rights reserved. | Made with ❤️ for students</p>
+        </div>
+    </footer>
+
+    <!-- Custom JavaScript -->
+    <script src="js/diagrams.js"></script>
+    <script src="js/script.js"></script>
+    <script>
+        // Global search data - all diagrams from all classes
+        const allDiagrams = [
+            // Class 8 - Biology
+            { name: "Human Digestive System", icon: "🍽️", class: 8, subject: "Biology", page: "class8.html" },
+            { name: "Teeth – Types", icon: "🦷", class: 8, subject: "Biology", page: "class8.html" },
+            { name: "Structure of a Tooth", icon: "🔬", class: 8, subject: "Biology", page: "class8.html" },
+            { name: "Amoeba (Nutrition)", icon: "🦠", class: 8, subject: "Biology", page: "class8.html" },
+            { name: "Human Respiratory System", icon: "🌬️", class: 8, subject: "Biology", page: "class8.html" },
+            { name: "Lungs (Alveoli)", icon: "🫁", class: 8, subject: "Biology", page: "class8.html" },
+            { name: "Human Heart", icon: "❤️", class: 8, subject: "Biology", page: "class8.html" },
+            { name: "Blood Circulation Pathway", icon: "🔁", class: 8, subject: "Biology", page: "class8.html" },
+            { name: "Human Excretory System", icon: "🚿", class: 8, subject: "Biology", page: "class8.html" },
+            { name: "Nephron (Structure)", icon: "🧪", class: 8, subject: "Biology", page: "class8.html" },
+            // Class 8 - Physics
+            { name: "Electric Circuit (Series & Parallel)", icon: "🔌", class: 8, subject: "Physics", page: "class8.html" },
+            { name: "Electric Cell Structure", icon: "⚡", class: 8, subject: "Physics", page: "class8.html" },
+            { name: "Reflection of Light", icon: "🔦", class: 8, subject: "Physics", page: "class8.html" },
+            { name: "Refraction Through Prism", icon: "🔍", class: 8, subject: "Physics", page: "class8.html" },
+            { name: "Dispersion of Light", icon: "🌈", class: 8, subject: "Physics", page: "class8.html" },
+            { name: "Sound Wave Propagation", icon: "🔊", class: 8, subject: "Physics", page: "class8.html" },
+            { name: "Magnetic Field Lines", icon: "🧲", class: 8, subject: "Physics", page: "class8.html" },
+            // Class 8 - Chemistry
+            { name: "Atomic Structure (Bohr's Model)", icon: "⚛️", class: 8, subject: "Chemistry", page: "class8.html" },
+            { name: "Ionic & Covalent Bonding", icon: "🔗", class: 8, subject: "Chemistry", page: "class8.html" },
+            { name: "Combustion Reactions", icon: "🔥", class: 8, subject: "Chemistry", page: "class8.html" },
+            { name: "Electrolysis of Water", icon: "💧", class: 8, subject: "Chemistry", page: "class8.html" },
+            { name: "Carbon Cycle", icon: "♻️", class: 8, subject: "Chemistry", page: "class8.html" },
+            
+            // Class 9 - Biology
+            { name: "Animal Cell Structure", icon: "🧀", class: 9, subject: "Biology", page: "class9.html" },
+            { name: "Plant Cell Structure", icon: "🌱", class: 9, subject: "Biology", page: "class9.html" },
+            { name: "Cell Division (Mitosis)", icon: "🧬", class: 9, subject: "Biology", page: "class9.html" },
+            { name: "Plant Tissues Types", icon: "🌿", class: 9, subject: "Biology", page: "class9.html" },
+            { name: "Animal Tissues Types", icon: "🦴", class: 9, subject: "Biology", page: "class9.html" },
+            { name: "Stomata Structure", icon: "🍃", class: 9, subject: "Biology", page: "class9.html" },
+            // Class 9 - Physics
+            { name: "Distance-Time Graph", icon: "🚗", class: 9, subject: "Physics", page: "class9.html" },
+            { name: "Velocity-Time Graph", icon: "📈", class: 9, subject: "Physics", page: "class9.html" },
+            { name: "Newton's Laws of Motion", icon: "⚖️", class: 9, subject: "Physics", page: "class9.html" },
+            { name: "Gravitation & Free Fall", icon: "🌍", class: 9, subject: "Physics", page: "class9.html" },
+            { name: "Sound Wave Characteristics", icon: "🔊", class: 9, subject: "Physics", page: "class9.html" },
+            { name: "Human Ear Structure", icon: "👂", class: 9, subject: "Physics", page: "class9.html" },
+            // Class 9 - Chemistry
+            { name: "States of Matter (Solid/Liquid/Gas)", icon: "🧊", class: 9, subject: "Chemistry", page: "class9.html" },
+            { name: "Atomic Structure (Thomson/Rutherford)", icon: "⚛️", class: 9, subject: "Chemistry", page: "class9.html" },
+            { name: "Bohr's Atomic Model", icon: "🧪", class: 9, subject: "Chemistry", page: "class9.html" },
+            { name: "Separation Techniques", icon: "⚗️", class: 9, subject: "Chemistry", page: "class9.html" },
+            
+            // Class 10 - Biology
+            { name: "Human Heart (Double Circulation)", icon: "🩸", class: 10, subject: "Biology", page: "class10.html" },
+            { name: "Human Respiratory System", icon: "🫁", class: 10, subject: "Biology", page: "class10.html" },
+            { name: "Human Brain & Nervous System", icon: "🧠", class: 10, subject: "Biology", page: "class10.html" },
+            { name: "Human Eye Structure", icon: "👁️", class: 10, subject: "Biology", page: "class10.html" },
+            { name: "Human Excretory System", icon: "🦴", class: 10, subject: "Biology", page: "class10.html" },
+            { name: "Male Reproductive System", icon: "♂️", class: 10, subject: "Biology", page: "class10.html" },
+            { name: "Female Reproductive System", icon: "♀️", class: 10, subject: "Biology", page: "class10.html" },
+            { name: "DNA Double Helix Structure", icon: "🧬", class: 10, subject: "Biology", page: "class10.html" },
+            // Class 10 - Physics
+            { name: "Electric Circuit (Ohm's Law)", icon: "🔌", class: 10, subject: "Physics", page: "class10.html" },
+            { name: "Resistors in Series & Parallel", icon: "⚡", class: 10, subject: "Physics", page: "class10.html" },
+            { name: "Magnetic Field by Current", icon: "🧲", class: 10, subject: "Physics", page: "class10.html" },
+            { name: "Electric Motor Diagram", icon: "🔄", class: 10, subject: "Physics", page: "class10.html" },
+            { name: "Electromagnetic Induction", icon: "💡", class: 10, subject: "Physics", page: "class10.html" },
+            { name: "Reflection by Mirrors", icon: "🔦", class: 10, subject: "Physics", page: "class10.html" },
+            { name: "Refraction by Lenses", icon: "🔍", class: 10, subject: "Physics", page: "class10.html" },
+            // Class 10 - Chemistry
+            { name: "Types of Chemical Reactions", icon: "⚗️", class: 10, subject: "Chemistry", page: "class10.html" },
+            { name: "Acids, Bases & Salts", icon: "🧪", class: 10, subject: "Chemistry", page: "class10.html" },
+            { name: "pH Scale Diagram", icon: "💧", class: 10, subject: "Chemistry", page: "class10.html" },
+            { name: "Carbon & Its Compounds", icon: "🔗", class: 10, subject: "Chemistry", page: "class10.html" },
+            { name: "Periodic Table Trends", icon: "⚛️", class: 10, subject: "Chemistry", page: "class10.html" },
+            
+            // Class 11 - Biology
+            { name: "Animal Cell Ultrastructure", icon: "🧀", class: 11, subject: "Biology", page: "class11.html" },
+            { name: "Plant Cell Ultrastructure", icon: "🌱", class: 11, subject: "Biology", page: "class11.html" },
+            { name: "Cell Cycle & Mitosis", icon: "🧬", class: 11, subject: "Biology", page: "class11.html" },
+            { name: "Meiosis Stages", icon: "🦠", class: 11, subject: "Biology", page: "class11.html" },
+            { name: "Photosynthesis (Light & Dark Reactions)", icon: "🌿", class: 11, subject: "Biology", page: "class11.html" },
+            { name: "Cellular Respiration (Glycolysis/Krebs)", icon: "🔥", class: 11, subject: "Biology", page: "class11.html" },
+            // Class 11 - Physics
+            { name: "Vectors & Scalars", icon: "📏", class: 11, subject: "Physics", page: "class11.html" },
+            { name: "Projectile Motion", icon: "🚀", class: 11, subject: "Physics", page: "class11.html" },
+            { name: "Laws of Motion & Free Body Diagram", icon: "⚙️", class: 11, subject: "Physics", page: "class11.html" },
+            { name: "Thermodynamic Processes (PV Diagram)", icon: "🌡️", class: 11, subject: "Physics", page: "class11.html" },
+            { name: "Simple Harmonic Motion", icon: "🌊", class: 11, subject: "Physics", page: "class11.html" },
+            // Class 11 - Chemistry
+            { name: "Quantum Numbers & Orbitals", icon: "⚛️", class: 11, subject: "Chemistry", page: "class11.html" },
+            { name: "Chemical Bonding (Sigma & Pi)", icon: "🔗", class: 11, subject: "Chemistry", page: "class11.html" },
+            { name: "VSEPR Theory & Molecular Geometry", icon: "🧪", class: 11, subject: "Chemistry", page: "class11.html" },
+            { name: "Chemical Equilibrium", icon: "⚖️", class: 11, subject: "Chemistry", page: "class11.html" },
+            
+            // Class 12 - Biology
+            { name: "DNA Replication", icon: "🧬", class: 12, subject: "Biology", page: "class12.html" },
+            { name: "Transcription & Translation", icon: "🦠", class: 12, subject: "Biology", page: "class12.html" },
+            { name: "Lac Operon Model", icon: "🧪", class: 12, subject: "Biology", page: "class12.html" },
+            { name: "Human Male Reproductive System", icon: "♂️", class: 12, subject: "Biology", page: "class12.html" },
+            { name: "Human Female Reproductive System", icon: "♀️", class: 12, subject: "Biology", page: "class12.html" },
+            { name: "Ecological Pyramids", icon: "🌍", class: 12, subject: "Biology", page: "class12.html" },
+            { name: "rDNA Technology (Gene Cloning)", icon: "🧫", class: 12, subject: "Biology", page: "class12.html" },
+            // Class 12 - Physics
+            { name: "Electric Field Lines & Charges", icon: "⚡", class: 12, subject: "Physics", page: "class12.html" },
+            { name: "Capacitors & Dielectrics", icon: "🔋", class: 12, subject: "Physics", page: "class12.html" },
+            { name: "Kirchhoff's Laws Circuit", icon: "🔌", class: 12, subject: "Physics", page: "class12.html" },
+            { name: "AC Generator & Transformer", icon: "🔄", class: 12, subject: "Physics", page: "class12.html" },
+            { name: "Electromagnetic Waves Spectrum", icon: "🌈", class: 12, subject: "Physics", page: "class12.html" },
+            { name: "Photoelectric Effect", icon: "⚛️", class: 12, subject: "Physics", page: "class12.html" },
+            { name: "Nuclear Fission & Fusion", icon: "☢️", class: 12, subject: "Physics", page: "class12.html" },
+            // Class 12 - Chemistry
+            { name: "Solid State Crystal Structures", icon: "🧱", class: 12, subject: "Chemistry", page: "class12.html" },
+            { name: "Electrochemical Cells", icon: "⚡", class: 12, subject: "Chemistry", page: "class12.html" },
+            { name: "Chemical Kinetics Graphs", icon: "⏱️", class: 12, subject: "Chemistry", page: "class12.html" },
+            { name: "Coordination Compounds", icon: "🌀", class: 12, subject: "Chemistry", page: "class12.html" },
+            { name: "Organic Reactions & Mechanisms", icon: "⚗️", class: 12, subject: "Chemistry", page: "class12.html" },
+            
+            // Home page diagrams
+            { name: "Human Heart", icon: "❤️", class: "Home", subject: "Biology", page: "index.html" },
+            { name: "Plant Cell", icon: "🌱", class: "Home", subject: "Biology", page: "index.html" },
+            { name: "Human Eye", icon: "👁️", class: "Home", subject: "Biology", page: "index.html" },
+            { name: "Skeletal System", icon: "🦴", class: "Home", subject: "Biology", page: "index.html" },
+            { name: "Brain Structure", icon: "🧠", class: "Home", subject: "Biology", page: "index.html" },
+            { name: "Electric Circuit", icon: "🔌", class: "Home", subject: "Physics", page: "index.html" },
+            { name: "Lens Diagram", icon: "🔍", class: "Home", subject: "Physics", page: "index.html" },
+            { name: "Pendulum Motion", icon: "⏰", class: "Home", subject: "Physics", page: "index.html" },
+            { name: "Wave Propagation", icon: "🌊", class: "Home", subject: "Physics", page: "index.html" },
+            { name: "Atomic Structure", icon: "⚛️", class: "Home", subject: "Chemistry", page: "index.html" },
+            { name: "Periodic Table Model", icon: "🧪", class: "Home", subject: "Chemistry", page: "index.html" },
+            { name: "Chemical Bonding", icon: "🔗", class: "Home", subject: "Chemistry", page: "index.html" },
+        ];
+
+        // Search functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchInput = document.getElementById('searchInput');
+            const searchResults = document.getElementById('searchResults');
+
+            searchInput.addEventListener('input', function() {
+                const searchTerm = this.value.toLowerCase().trim();
+                
+                if (searchTerm === '') {
+                    searchResults.classList.remove('active');
+                    searchResults.innerHTML = '';
+                    return;
+                }
+
+                // Filter and sort results by relevance
+                const matches = allDiagrams.filter(diagram => 
+                    diagram.name.toLowerCase().includes(searchTerm) ||
+                    diagram.subject.toLowerCase().includes(searchTerm)
+                ).sort((a, b) => {
+                    const aName = a.name.toLowerCase();
+                    const bName = b.name.toLowerCase();
+                    
+                    // Priority 1: Exact match
+                    if (aName === searchTerm && bName !== searchTerm) return -1;
+                    if (bName === searchTerm && aName !== searchTerm) return 1;
+                    
+                    // Priority 2: Starts with search term
+                    const aStarts = aName.startsWith(searchTerm);
+                    const bStarts = bName.startsWith(searchTerm);
+                    if (aStarts && !bStarts) return -1;
+                    if (bStarts && !aStarts) return 1;
+                    
+                    // Priority 3: Word starts with search term
+                    const aWordStarts = aName.split(' ').some(word => word.startsWith(searchTerm));
+                    const bWordStarts = bName.split(' ').some(word => word.startsWith(searchTerm));
+                    if (aWordStarts && !bWordStarts) return -1;
+                    if (bWordStarts && !aWordStarts) return 1;
+                    
+                    // Priority 4: Earlier position of match
+                    const aIndex = aName.indexOf(searchTerm);
+                    const bIndex = bName.indexOf(searchTerm);
+                    if (aIndex !== bIndex) return aIndex - bIndex;
+                    
+                    // Priority 5: Alphabetical
+                    return aName.localeCompare(bName);
+                });
+
+                if (matches.length === 0) {
+                    searchResults.innerHTML = '<div class="no-search-results">No diagrams found matching "' + searchTerm + '"</div>';
+                } else {
+                    searchResults.innerHTML = matches.slice(0, 10).map(diagram => `
+                        <div class="search-result-item" onclick="window.location.href='${diagram.page}'">
+                            <span class="search-result-icon">${diagram.icon}</span>
+                            <div class="search-result-info">
+                                <div class="search-result-name">${diagram.name}</div>
+                                <span class="search-result-class">Class ${diagram.class} - ${diagram.subject}</span>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+                searchResults.classList.add('active');
+            });
+
+            // Close search results when clicking outside
+            document.addEventListener('click', function(e) {
+                if (!searchInput.contains(e.target) && !searchResults.contains(e.target)) {
+                    searchResults.classList.remove('active');
+                }
+            });
+
+            // Close on escape key
+            searchInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    searchResults.classList.remove('active');
+                    this.blur();
+                }
+            });
+
+            // ==========================================
+            // SETTINGS FUNCTIONALITY
+            // ==========================================
+            
+            const settingsBtn = document.getElementById('settingsBtn');
+            const settingsPanel = document.getElementById('settingsPanel');
+            const themePresets = document.querySelectorAll('.theme-preset');
+            const color1Input = document.getElementById('color1');
+            const color2Input = document.getElementById('color2');
+            const gradientPreview = document.getElementById('gradientPreview');
+            const applyGradientBtn = document.getElementById('applyGradient');
+            const resetThemeBtn = document.getElementById('resetTheme');
+
+            // Theme color definitions
+            const themes = {
+                default: { primary: '#7c3aed', secondary: '#a78bfa' },
+                ocean: { primary: '#0077b6', secondary: '#00b4d8' },
+                sunset: { primary: '#f72585', secondary: '#b5179e' },
+                forest: { primary: '#2d6a4f', secondary: '#40916c' },
+                fire: { primary: '#e63946', secondary: '#f77f00' },
+                midnight: { primary: '#1a1a2e', secondary: '#4a4e69' },
+                gold: { primary: '#b8860b', secondary: '#ffd700' },
+                teal: { primary: '#008080', secondary: '#20b2aa' }
+            };
+
+            // Toggle settings panel with rotation animation
+            settingsBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                this.classList.toggle('active');
+                settingsPanel.classList.toggle('active');
+            });
+
+            // Close settings when clicking outside
+            document.addEventListener('click', function(e) {
+                if (!settingsPanel.contains(e.target) && !settingsBtn.contains(e.target)) {
+                    settingsBtn.classList.remove('active');
+                    settingsPanel.classList.remove('active');
+                }
+            });
+
+            // Apply theme function
+            function applyTheme(primary, secondary) {
+                document.documentElement.style.setProperty('--theme-primary', primary);
+                document.documentElement.style.setProperty('--theme-secondary', secondary);
+                
+                // Update CSS dynamically
+                const styleSheet = document.createElement('style');
+                styleSheet.id = 'dynamic-theme';
+                styleSheet.textContent = `
+                    .logo, .section-title, .page-title {
+                        background: linear-gradient(135deg, ${primary}, ${secondary}) !important;
+                        -webkit-background-clip: text !important;
+                        background-clip: text !important;
+                    }
+                    .search-bar {
+                        border-color: ${primary} !important;
+                        animation: none !important;
+                        box-shadow: 0 0 20px ${primary}66 !important;
+                    }
+                    .search-bar:focus {
+                        box-shadow: 0 0 50px ${primary} !important;
+                    }
+                    .class-btn {
+                        border-color: ${primary} !important;
+                        background: ${primary}1a !important;
+                    }
+                    .class-btn:hover {
+                        background: linear-gradient(135deg, ${primary}4d, ${secondary}4d) !important;
+                        box-shadow: 0 10px 25px ${primary}4d !important;
+                    }
+                    .card {
+                        border-color: ${primary}4d !important;
+                    }
+                    .card:hover {
+                        box-shadow: 0 30px 50px ${primary}4d !important;
+                        border-color: ${primary}99 !important;
+                    }
+                    .card-image {
+                        background: linear-gradient(135deg, ${primary}33, ${secondary}33) !important;
+                    }
+                    .settings-btn {
+                        background: linear-gradient(135deg, ${primary}, ${secondary}) !important;
+                        box-shadow: 0 5px 20px ${primary}66 !important;
+                    }
+                    .apply-gradient-btn {
+                        background: linear-gradient(135deg, ${primary}, ${secondary}) !important;
+                    }
+                    .reset-btn {
+                        color: ${primary} !important;
+                        border-color: ${primary} !important;
+                    }
+                    .footer-links a {
+                        color: ${primary} !important;
+                    }
+                    .search-results {
+                        border-color: ${primary} !important;
+                    }
+                    .search-result-class {
+                        color: ${primary} !important;
+                        background: ${primary}1a !important;
+                    }
+                    .camera-btn {
+                        color: ${primary} !important;
+                    }
+                    .cards-container::-webkit-scrollbar-thumb {
+                        background: ${primary}80 !important;
+                    }
+                `;
+                
+                // Remove old dynamic theme
+                const oldStyle = document.getElementById('dynamic-theme');
+                if (oldStyle) oldStyle.remove();
+                
+                document.head.appendChild(styleSheet);
+                
+                // Save to localStorage
+                localStorage.setItem('theme', JSON.stringify({ primary, secondary }));
+            }
+
+            // Theme preset click handlers
+            themePresets.forEach(preset => {
+                preset.addEventListener('click', function() {
+                    const themeName = this.dataset.theme;
+                    const theme = themes[themeName];
+                    
+                    // Update active state
+                    themePresets.forEach(p => p.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Update color pickers
+                    color1Input.value = theme.primary;
+                    color2Input.value = theme.secondary;
+                    updateGradientPreview();
+                    
+                    // Apply theme
+                    applyTheme(theme.primary, theme.secondary);
+                });
+            });
+
+            // Update gradient preview
+            function updateGradientPreview() {
+                const gradient = `linear-gradient(135deg, ${color1Input.value}, ${color2Input.value})`;
+                gradientPreview.style.background = gradient;
+            }
+
+            color1Input.addEventListener('input', updateGradientPreview);
+            color2Input.addEventListener('input', updateGradientPreview);
+
+            // Apply custom gradient
+            applyGradientBtn.addEventListener('click', function() {
+                themePresets.forEach(p => p.classList.remove('active'));
+                applyTheme(color1Input.value, color2Input.value);
+            });
+
+            // Reset theme
+            resetThemeBtn.addEventListener('click', function() {
+                const defaultTheme = themes.default;
+                color1Input.value = defaultTheme.primary;
+                color2Input.value = defaultTheme.secondary;
+                updateGradientPreview();
+                
+                themePresets.forEach(p => p.classList.remove('active'));
+                document.querySelector('[data-theme="default"]').classList.add('active');
+                
+                // Remove dynamic styles
+                const oldStyle = document.getElementById('dynamic-theme');
+                if (oldStyle) oldStyle.remove();
+                
+                localStorage.removeItem('theme');
+            });
+
+            // Load saved theme on page load
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme) {
+                const { primary, secondary } = JSON.parse(savedTheme);
+                color1Input.value = primary;
+                color2Input.value = secondary;
+                updateGradientPreview();
+                applyTheme(primary, secondary);
+                
+                // Update active preset if matches
+                themePresets.forEach(preset => {
+                    const themeName = preset.dataset.theme;
+                    const theme = themes[themeName];
+                    if (theme.primary === primary && theme.secondary === secondary) {
+                        themePresets.forEach(p => p.classList.remove('active'));
+                        preset.classList.add('active');
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

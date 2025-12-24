@@ -1,0 +1,659 @@
+/* ==========================================
+   CSS VARIABLES & GLOBAL STYLES
+   ========================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --primary-gradient: linear-gradient(135deg, #ffffff 0%, #f5f5f5 50%, #ffffff 100%);
+    --secondary-gradient: linear-gradient(180deg, #ffffff 0%, #f5f5f5 100%);
+    --card-gradient: linear-gradient(135deg, rgba(0, 33, 71, 0.05), rgba(0, 33, 71, 0.08));
+    --text-light: #002147;
+    --text-dark: #002147;
+    --accent-blue: #7c3aed;
+    --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.1);
+    --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.08);
+    --shadow-sm: 0 5px 15px rgba(0, 0, 0, 0.05);
+}
+
+body.dark-mode {
+    --text-light: #1a1a1a;
+    --text-dark: #ffffff;
+    --primary-gradient: linear-gradient(135deg, #0d2344 0%, #1a3a52 50%, #2d5a7b 100%);
+    --secondary-gradient: linear-gradient(180deg, #0d2344 0%, #1a3a52 100%);
+}
+
+body {
+    font-family: 'Poppins', 'Inter', sans-serif;
+    background: var(--primary-gradient);
+    color: var(--text-light);
+    overflow-x: hidden;
+    transition: background 0.3s ease, color 0.3s ease;
+    min-height: 100vh;
+}
+
+/* ==========================================
+   ANIMATIONS
+   ========================================== */
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes slideInDown {
+    from {
+        opacity: 0;
+        transform: translateY(-30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes glowPulse {
+    0%, 100% {
+        box-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
+    }
+    50% {
+        box-shadow: 0 0 40px rgba(0, 212, 255, 0.8);
+    }
+}
+
+@keyframes scaleIn {
+    from {
+        opacity: 0;
+        transform: scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes glowingSearchBar {
+    0%, 100% {
+        box-shadow: 0 0 20px rgba(124, 58, 237, 0.4), inset 0 0 20px rgba(124, 58, 237, 0.1);
+        border-color: #7c3aed;
+    }
+    50% {
+        box-shadow: 0 0 40px rgba(124, 58, 237, 0.8), inset 0 0 30px rgba(124, 58, 237, 0.2);
+        border-color: #a78bfa;
+    }
+}
+
+/* ==========================================
+   HEADER STYLES
+   ========================================== */
+
+header {
+    padding: 2rem 1rem;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    backdrop-filter: blur(10px);
+    background: rgba(255, 255, 255, 0.8);
+    border-bottom: 1px solid rgba(0, 33, 71, 0.1);
+    animation: slideInDown 0.8s ease;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.header-content {
+    flex: 1;
+    text-align: center;
+}
+
+.logo {
+    font-size: 2.5rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #7c3aed, #a78bfa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: scaleIn 0.8s ease;
+    cursor: pointer;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.logo:hover {
+    animation: glowPulse 2s ease infinite;
+}
+
+.theme-toggle {
+    display: none;
+}
+
+/* ==========================================
+   SEARCH SECTION STYLES
+   ========================================== */
+
+.search-section {
+    padding: 3rem 1rem;
+    animation: fadeIn 1s ease;
+}
+
+.search-container {
+    max-width: 600px;
+    margin: 0 auto;
+    position: relative;
+    animation: slideInDown 1s ease;
+    display: flex;
+    align-items: center;
+    gap: 0;
+}
+
+.search-wrapper {
+    position: relative;
+    width: 100%;
+    display: flex;
+    align-items: center;
+}
+
+.search-bar {
+    width: 100%;
+    padding: 1.2rem 1.5rem;
+    border: 2px solid #7c3aed;
+    border-radius: 50px;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    font-size: 1rem;
+    color: var(--text-light);
+    outline: none;
+    transition: all 0.3s ease;
+    font-family: 'Poppins', sans-serif;
+    animation: glowingSearchBar 2s ease-in-out infinite;
+    box-shadow: 0 0 20px rgba(124, 58, 237, 0.4);
+    padding-right: 4rem;
+}
+
+.search-bar::placeholder {
+    color: rgba(0, 33, 71, 0.5);
+}
+
+.search-bar:hover {
+    border-color: #a78bfa;
+    background: rgba(255, 255, 255, 0.98);
+    box-shadow: 0 0 30px rgba(124, 58, 237, 0.6), inset 0 0 20px rgba(124, 58, 237, 0.15);
+}
+
+.search-bar:focus {
+    border-color: #7c3aed;
+    background: rgba(255, 255, 255, 1);
+    box-shadow: 0 0 50px rgba(124, 58, 237, 1), inset 0 0 30px rgba(124, 58, 237, 0.2);
+}
+
+.search-icon {
+    position: absolute;
+    right: 1.5rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #7c3aed;
+    pointer-events: none;
+}
+
+/* ==========================================
+   CAMERA BUTTON STYLES
+   ========================================== */
+
+.camera-btn {
+    position: absolute;
+    right: 0;
+    top: 0;
+    height: 100%;
+    background: none;
+    border: none;
+    color: #7c3aed;
+    font-size: 1.3rem;
+    cursor: pointer;
+    padding: 0 1.5rem;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.camera-btn:hover {
+    color: #a78bfa;
+    transform: scale(1.15);
+}
+
+.camera-btn:active {
+    transform: scale(0.95);
+}
+
+/* ==========================================
+   CAMERA MODAL STYLES
+   ========================================== */
+
+.camera-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.95);
+    z-index: 1000;
+    animation: fadeIn 0.3s ease;
+}
+
+.camera-modal.active {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.camera-modal-content {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem;
+}
+
+.camera-title {
+    color: white;
+    font-size: 1.8rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+#cameraFeed {
+    width: 90vw;
+    max-width: 500px;
+    height: auto;
+    border-radius: 15px;
+    box-shadow: 0 0 40px rgba(124, 58, 237, 0.6);
+    border: 3px solid #7c3aed;
+}
+
+#canvas {
+    display: none;
+}
+
+.camera-controls {
+    display: flex;
+    gap: 1.5rem;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.camera-capture-btn,
+.camera-close-btn {
+    padding: 1rem 2rem;
+    border: none;
+    border-radius: 50px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-family: 'Poppins', sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.camera-capture-btn {
+    background: linear-gradient(135deg, #7c3aed, #a78bfa);
+    color: white;
+    box-shadow: 0 0 20px rgba(124, 58, 237, 0.5);
+}
+
+.camera-capture-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 30px rgba(124, 58, 237, 0.8);
+}
+
+.camera-capture-btn:active {
+    transform: scale(0.95);
+}
+
+.camera-close-btn {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+.camera-close-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.6);
+    transform: scale(1.05);
+}
+
+/* ==========================================
+   CLASS NAVIGATION STYLES
+   ========================================== */
+
+.class-nav {
+    padding: 2rem 1rem;
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    animation: slideInUp 1s ease;
+}
+
+.class-btn {
+    padding: 0.8rem 1.8rem;
+    border: 2px solid #7c3aed;
+    background: rgba(124, 58, 237, 0.1);
+    color: var(--text-light);
+    border-radius: 25px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-family: 'Poppins', sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.class-btn:hover {
+    background: linear-gradient(135deg, rgba(124, 58, 237, 0.3), rgba(167, 139, 250, 0.3));
+    border-color: #7c3aed;
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(124, 58, 237, 0.3);
+}
+
+.class-btn.active {
+    background: linear-gradient(135deg, #7c3aed, #a78bfa);
+    border-color: #7c3aed;
+    color: white;
+    box-shadow: 0 0 30px rgba(124, 58, 237, 0.6);
+}
+
+/* ==========================================
+   SECTION STYLES
+   ========================================== */
+
+.section {
+    padding: 4rem 1rem;
+    animation: slideInUp 0.8s ease;
+}
+
+.section-title {
+    font-size: 2.5rem;
+    font-weight: 800;
+    text-align: center;
+    margin-bottom: 3rem;
+    background: linear-gradient(135deg, #7c3aed, #a78bfa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 1px;
+}
+
+/* ==========================================
+   CARDS CONTAINER STYLES
+   ========================================== */
+
+.cards-container {
+    display: flex;
+    gap: 2rem;
+    overflow-x: auto;
+    padding: 1rem;
+    scroll-behavior: smooth;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.cards-container::-webkit-scrollbar {
+    height: 8px;
+}
+
+.cards-container::-webkit-scrollbar-track {
+    background: rgba(124, 58, 237, 0.1);
+    border-radius: 10px;
+}
+
+.cards-container::-webkit-scrollbar-thumb {
+    background: rgba(124, 58, 237, 0.5);
+    border-radius: 10px;
+}
+
+.cards-container::-webkit-scrollbar-thumb:hover {
+    background: rgba(124, 58, 237, 0.7);
+}
+
+/* ==========================================
+   CARD STYLES
+   ========================================== */
+
+.card {
+    flex: 0 0 280px;
+    background: var(--card-gradient);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(124, 58, 237, 0.3);
+    border-radius: 20px;
+    padding: 1.5rem;
+    text-align: center;
+    transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    animation: scaleIn 0.6s ease;
+    cursor: pointer;
+    overflow: hidden;
+    position: relative;
+}
+
+.card::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(124, 58, 237, 0.2), transparent);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.card:hover::before {
+    opacity: 1;
+}
+
+.card:hover {
+    transform: translateY(-15px);
+    box-shadow: 0 30px 50px rgba(124, 58, 237, 0.3);
+    border-color: rgba(124, 58, 237, 0.6);
+    background: var(--card-gradient);
+}
+
+.card-image {
+    width: 100%;
+    height: 200px;
+    background: linear-gradient(135deg, rgba(124, 58, 237, 0.2), rgba(167, 139, 250, 0.2));
+    border-radius: 15px;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3.5rem;
+    transition: transform 0.4s ease;
+}
+
+.card:hover .card-image {
+    transform: scale(1.1);
+}
+
+.card-name {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--text-light);
+    margin-top: 1rem;
+}
+
+/* ==========================================
+   FOOTER STYLES
+   ========================================== */
+
+footer {
+    background: rgba(255, 255, 255, 0.5);
+    border-top: 1px solid rgba(124, 58, 237, 0.2);
+    padding: 2rem 1rem;
+    text-align: center;
+    margin-top: 4rem;
+    animation: fadeIn 1s ease;
+}
+
+.footer-content {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.footer-links {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.footer-links a {
+    color: #7c3aed;
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.footer-links a:hover {
+    color: #7c3aed;
+    text-shadow: 0 0 10px rgba(124, 58, 237, 0.5);
+    transform: translateY(-3px);
+}
+
+.footer-text {
+    color: rgba(0, 33, 71, 0.7);
+    font-size: 0.95rem;
+}
+
+/* ==========================================
+   UTILITY CLASSES
+   ========================================== */
+
+.container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 1rem;
+}
+
+/* ==========================================
+   RESPONSIVE DESIGN
+   ========================================== */
+
+@media (max-width: 768px) {
+    header {
+        flex-direction: column;
+        gap: 1rem;
+        padding: 1.5rem 1rem;
+    }
+
+    .logo {
+        font-size: 1.8rem;
+    }
+
+    .search-section {
+        padding: 2rem 1rem;
+    }
+
+    .class-nav {
+        gap: 0.8rem;
+    }
+
+    .class-btn {
+        padding: 0.6rem 1.2rem;
+        font-size: 0.9rem;
+    }
+
+    .section {
+        padding: 3rem 1rem;
+    }
+
+    .section-title {
+        font-size: 1.8rem;
+        margin-bottom: 2rem;
+    }
+
+    .cards-container {
+        gap: 1.5rem;
+        padding: 0.5rem;
+    }
+
+    .card {
+        flex: 0 0 220px;
+    }
+
+    .footer-links {
+        gap: 1rem;
+        font-size: 0.9rem;
+    }
+
+    .camera-title {
+        font-size: 1.5rem;
+    }
+
+    .camera-capture-btn,
+    .camera-close-btn {
+        padding: 0.8rem 1.5rem;
+        font-size: 0.9rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .logo {
+        font-size: 1.4rem;
+        letter-spacing: 1px;
+    }
+
+    .section-title {
+        font-size: 1.5rem;
+    }
+
+    .card {
+        flex: 0 0 180px;
+    }
+
+    .card-image {
+        height: 150px;
+        font-size: 2.5rem;
+    }
+
+    .cards-container {
+        gap: 1rem;
+    }
+
+    .camera-title {
+        font-size: 1.3rem;
+    }
+
+    .camera-capture-btn,
+    .camera-close-btn {
+        padding: 0.7rem 1.2rem;
+        font-size: 0.85rem;
+    }
+}

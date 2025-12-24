@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Class 10 - 3D NCERT Explorer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-gradient: linear-gradient(135deg, #ffffff 0%, #f5f5f5 50%, #ffffff 100%);
+            --text-light: #002147;
+            --accent-blue: #7c3aed;
+        }
+
+        body {
+            font-family: 'Poppins', 'Inter', sans-serif;
+            background: var(--primary-gradient);
+            color: var(--text-light);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        header {
+            padding: 2rem 1rem;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.8);
+            border-bottom: 1px solid rgba(0, 33, 71, 0.1);
+            animation: slideInDown 0.8s ease;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            flex: 1;
+            text-align: center;
+        }
+
+        .logo {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #7c3aed, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: scaleIn 0.8s ease;
+            cursor: pointer;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .logo:hover {
+            opacity: 0.8;
+        }
+
+        .back-btn {
+            padding: 0.8rem 1.5rem;
+            background: rgba(124, 58, 237, 0.1);
+            border: 2px solid #7c3aed;
+            color: var(--text-light);
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .back-btn:hover {
+            background: linear-gradient(135deg, rgba(124, 58, 237, 0.3), rgba(167, 139, 250, 0.3));
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(124, 58, 237, 0.3);
+        }
+
+        .page-title {
+            font-size: 3rem;
+            font-weight: 800;
+            text-align: center;
+            margin: 3rem 1rem;
+            background: linear-gradient(135deg, #7c3aed, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: slideInUp 0.8s ease;
+        }
+
+        .content-section {
+            padding: 4rem 1rem;
+            animation: slideInUp 0.8s ease;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 3rem;
+            background: linear-gradient(135deg, #7c3aed, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .cards-container {
+            display: flex;
+            gap: 2rem;
+            overflow-x: auto;
+            padding: 1rem;
+            scroll-behavior: smooth;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .card {
+            flex: 0 0 280px;
+            background: linear-gradient(135deg, rgba(0, 33, 71, 0.05), rgba(0, 33, 71, 0.08));
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(124, 58, 237, 0.3);
+            border-radius: 20px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.4s ease;
+            animation: scaleIn 0.6s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .card:hover {
+            transform: translateY(-15px);
+            box-shadow: 0 30px 50px rgba(124, 58, 237, 0.3);
+            border-color: rgba(124, 58, 237, 0.6);
+        }
+
+        .card-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, rgba(124, 58, 237, 0.2), rgba(167, 139, 250, 0.2));
+            border-radius: 15px;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.5rem;
+            transition: transform 0.4s ease;
+        }
+
+        .card:hover .card-image {
+            transform: scale(1.1);
+        }
+
+        .card-name {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-light);
+            margin-top: 1rem;
+        }
+
+        footer {
+            background: rgba(255, 255, 255, 0.5);
+            border-top: 1px solid rgba(124, 58, 237, 0.2);
+            padding: 2rem 1rem;
+            text-align: center;
+            margin-top: 4rem;
+            animation: fadeIn 1s ease;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            color: #7c3aed;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            text-shadow: 0 0 10px rgba(124, 58, 237, 0.5);
+            transform: translateY(-3px);
+        }
+
+        .footer-text {
+            color: rgba(0, 33, 71, 0.7);
+            font-size: 0.95rem;
+        }
+
+        @media (max-width: 768px) {
+            .logo {
+                font-size: 1.8rem;
+            }
+
+            .page-title {
+                font-size: 2rem;
+            }
+
+            .section-title {
+                font-size: 1.8rem;
+            }
+
+            .card {
+                flex: 0 0 220px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .logo {
+                font-size: 1.4rem;
+            }
+
+            .page-title {
+                font-size: 1.5rem;
+            }
+
+            .card {
+                flex: 0 0 180px;
+            }
+
+            .card-image {
+                height: 150px;
+                font-size: 2.5rem;
+            }
+        }
+
+        /* Search styles (shared) */
+        .search-section {
+            padding: 2rem 1rem;
+            animation: fadeIn 0.9s ease;
+        }
+        .search-container { max-width: 700px; margin: 0 auto; }
+        .search-wrapper { position: relative; display:flex; }
+        .search-bar {
+            width: 100%; padding: 0.9rem 1.2rem; border: 2px solid #7c3aed; border-radius: 40px; font-size:1rem;
+            background: rgba(255,255,255,0.95); box-shadow: 0 6px 20px rgba(124,58,237,0.08);
+            outline:none; transition: all 0.2s ease;
+        }
+        .search-bar:focus { box-shadow: 0 10px 30px rgba(124,58,237,0.12); }
+        .search-bar::placeholder { color: rgba(0,33,71,0.5); }
+        .no-results {
+            text-align: center; padding: 2rem; color: rgba(0,33,71,0.6); font-size: 1.1rem;
+            display: none;
+        }
+        .card.hidden { display: none; }
+        .content-section.hidden { display: none; }
+        
+        </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <a href="index.html" class="logo">🎓 3D NCERT EXPLORER</a>
+        <a href="index.html" class="back-btn">
+            <i class="fas fa-arrow-left"></i> Back
+        </a>
+    </header>
+
+    <!-- Search Section -->
+    <section class="search-section">
+        <div class="search-container">
+            <div class="search-wrapper">
+                <input type="text" class="search-bar" id="searchInput" placeholder="Search diagrams...">
+            </div>
+        </div>
+    </section>
+    <div id="noResults" class="no-results">No diagrams found matching your search.</div>
+
+    <!-- Page Title -->
+    <h1 class="page-title">Class 10 - Core Concepts</h1>
+
+    
+    <!-- Biology Section -->
+    <section class="content-section">
+        <h2 class="section-title">🧬 Biology Diagrams</h2>
+        <div class="cards-container">
+            <div class="card">
+                <div class="card-image">🩸</div>
+                <div class="card-name">Human Heart (Double Circulation)</div>
+            </div>
+            <div class="card">
+                <div class="card-image">🫁</div>
+                <div class="card-name">Human Respiratory System</div>
+            </div>
+            <div class="card">
+                <div class="card-image">🧠</div>
+                <div class="card-name">Human Brain & Nervous System</div>
+            </div>
+            <div class="card">
+                <div class="card-image">👁️</div>
+                <div class="card-name">Human Eye Structure</div>
+            </div>
+            <div class="card">
+                <div class="card-image">🦴</div>
+                <div class="card-name">Human Excretory System</div>
+            </div>
+            <div class="card">
+                <div class="card-image">♂️</div>
+                <div class="card-name">Male Reproductive System</div>
+            </div>
+            <div class="card">
+                <div class="card-image">♀️</div>
+                <div class="card-name">Female Reproductive System</div>
+            </div>
+            <div class="card">
+                <div class="card-image">🧬</div>
+                <div class="card-name">DNA Double Helix Structure</div>
+            </div>
+            <div class="card">
+                <div class="card-image">🌿</div>
+                <div class="card-name">Cross-Section of Leaf</div>
+            </div>
+            <div class="card">
+                <div class="card-image">🌻</div>
+                <div class="card-name">L.S. of Flower (Reproduction)</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Physics Section -->
+    <section class="content-section">
+        <h2 class="section-title">⚡ Physics Diagrams</h2>
+        <div class="cards-container">
+            <div class="card">
+                <div class="card-image">🔌</div>
+                <div class="card-name">Electric Circuit (Ohm's Law)</div>
+            </div>
+            <div class="card">
+                <div class="card-image">⚡</div>
+                <div class="card-name">Resistors in Series & Parallel</div>
+            </div>
+            <div class="card">
+                <div class="card-image">🧲</div>
+                <div class="card-name">Magnetic Field by Current</div>
+            </div>
+            <div class="card">
+                <div class="card-image">🔄</div>
+                <div class="card-name">Electric Motor Diagram</div>
+            </div>
+            <div class="card">
+                <div class="card-image">💡</div>
+                <div class="card-name">Electromagnetic Induction</div>
+            </div>
+            <div class="card">
+                <div class="card-image">🔦</div>
+                <div class="card-name">Reflection by Mirrors</div>
+            </div>
+            <div class="card">
+                <div class="card-image">🔍</div>
+                <div class="card-name">Refraction by Lenses</div>
+            </div>
+            <div class="card">
+                <div class="card-image">🌈</div>
+                <div class="card-name">Spectrum & Dispersion</div>
+            </div>
+            <div class="card">
+                <div class="card-image">👁️</div>
+                <div class="card-name">Human Eye Defects & Correction</div>
+            </div>
+            <div class="card">
+                <div class="card-image">🌙</div>
+                <div class="card-name">Scattering of Light</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Chemistry Section -->
+    <section class="content-section">
+        <h2 class="section-title">⚗️ Chemistry Diagrams</h2>
+        <div class="cards-container">
+            <div class="card">
+                <div class="card-image">⚗️</div>
+                <div class="card-name">Types of Chemical Reactions</div>
+            </div>
+            <div class="card">
+                <div class="card-image">🧪</div>
+                <div class="card-name">Acids, Bases & Salts</div>
+            </div>
+            <div class="card">
+                <div class="card-image">💧</div>
+                <div class="card-name">pH Scale Diagram</div>
+            </div>
+            <div class="card">
+                <div class="card-image">🔗</div>
+                <div class="card-name">Carbon & Its Compounds</div>
+            </div>
+            <div class="card">
+                <div class="card-image">⚛️</div>
+                <div class="card-name">Periodic Table Trends</div>
+            </div>
+            <div class="card">
+                <div class="card-image">🔥</div>
+                <div class="card-name">Oxidation-Reduction Reactions</div>
+            </div>
+            <div class="card">
+                <div class="card-image">🏭</div>
+                <div class="card-name">Extraction of Metals</div>
+            </div>
+            <div class="card">
+                <div class="card-image">🧱</div>
+                <div class="card-name">Ionic vs Covalent Compounds</div>
+            </div>
+            <div class="card">
+                <div class="card-image">⛓️</div>
+                <div class="card-name">Homologous Series</div>
+            </div>
+            <div class="card">
+                <div class="card-image">🧭</div>
+                <div class="card-name">Functional Groups in Organic</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-links">
+                <a href="about.html">About Us</a>
+                <a href="contact.html">Contact</a>
+                <a href="privacy.html">Privacy Policy</a>
+                <a href="terms.html">Terms of Service</a>
+            </div>
+            <p class="footer-text">© 2025 3D NCERT Explorer. All rights reserved. | Made with ❤️ for students</p>
+        </div>
+    </footer>
+    <script src="js/diagrams.js"></script>
+    <script src="js/script.js"></script>
+    <script>
+        // Search functionality with auto-sort
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchInput = document.getElementById('searchInput');
+            const noResults = document.getElementById('noResults');
+            const cards = document.querySelectorAll('.card');
+            const sections = document.querySelectorAll('.content-section');
+
+            searchInput.addEventListener('input', function() {
+                const searchTerm = this.value.toLowerCase().trim();
+                let matchedCards = [];
+
+                // Collect cards with their match info
+                cards.forEach(card => {
+                    const cardName = card.querySelector('.card-name').textContent.toLowerCase();
+                    if (searchTerm === '' || cardName.includes(searchTerm)) {
+                        card.classList.remove('hidden');
+                        // Calculate relevance score
+                        let score = 0;
+                        if (cardName === searchTerm) score = 100;
+                        else if (cardName.startsWith(searchTerm)) score = 80;
+                        else if (cardName.split(' ').some(word => word.startsWith(searchTerm))) score = 60;
+                        else score = 40 - cardName.indexOf(searchTerm);
+                        matchedCards.push({ card, name: cardName, score });
+                    } else {
+                        card.classList.add('hidden');
+                    }
+                });
+
+                // Sort matched cards by relevance
+                matchedCards.sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
+
+                // Reorder cards in their containers
+                if (searchTerm !== '' && matchedCards.length > 0) {
+                    matchedCards.forEach(({ card }) => {
+                        const container = card.closest('.cards-container');
+                        if (container) {
+                            container.appendChild(card);
+                        }
+                    });
+                }
+
+                // Hide sections with no visible cards
+                sections.forEach(section => {
+                    const visibleCards = section.querySelectorAll('.card:not(.hidden)');
+                    if (visibleCards.length === 0 && searchTerm !== '') {
+                        section.classList.add('hidden');
+                    } else {
+                        section.classList.remove('hidden');
+                    }
+                });
+
+                // Show/hide no results message
+                const totalVisible = document.querySelectorAll('.card:not(.hidden)').length;
+                if (totalVisible === 0 && searchTerm !== '') {
+                    noResults.style.display = 'block';
+                } else {
+                    noResults.style.display = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

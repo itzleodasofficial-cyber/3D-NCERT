@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us - 3D NCERT Explorer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --primary-gradient: linear-gradient(135deg, #ffffff 0%, #f5f5f5 50%, #ffffff 100%); --text-light: #002147; --accent-blue: #7c3aed; }
+        body { font-family: 'Poppins', 'Inter', sans-serif; background: var(--primary-gradient); color: var(--text-light); overflow-x: hidden; min-height: 100vh; }
+        @keyframes slideInDown { from { opacity: 0; transform: translateY(-30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        header { padding: 2rem 1rem; text-align: center; display: flex; align-items: center; justify-content: space-between; backdrop-filter: blur(10px); background: rgba(255, 255, 255, 0.8); border-bottom: 1px solid rgba(0, 33, 71, 0.1); animation: slideInDown 0.8s ease; position: sticky; top: 0; z-index: 100; }
+        .logo { font-size: 2.5rem; font-weight: 800; background: linear-gradient(135deg, #7c3aed, #a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; cursor: pointer; letter-spacing: 2px; text-transform: uppercase; text-decoration: none; display: inline-block; }
+        .back-btn { padding: 0.8rem 1.5rem; background: rgba(124, 58, 237, 0.1); border: 2px solid #7c3aed; color: var(--text-light); border-radius: 25px; cursor: pointer; font-weight: 600; transition: all 0.3s ease; text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; font-family: 'Poppins', sans-serif; }
+        .back-btn:hover { background: linear-gradient(135deg, rgba(124, 58, 237, 0.3), rgba(167, 139, 250, 0.3)); transform: translateY(-3px); }
+        .container { max-width: 1000px; margin: 0 auto; padding: 3rem 1rem; animation: slideInUp 0.8s ease; }
+        h1 { font-size: 2.5rem; margin-bottom: 2rem; background: linear-gradient(135deg, #7c3aed, #a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        p { line-height: 1.8; margin-bottom: 1.5rem; font-size: 1.1rem; }
+        footer { background: rgba(255, 255, 255, 0.5); border-top: 1px solid rgba(124, 58, 237, 0.2); padding: 2rem 1rem; text-align: center; margin-top: 4rem; }
+        .footer-links { display: flex; justify-content: center; gap: 2rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+        .footer-links a { color: #7c3aed; text-decoration: none; font-weight: 500; transition: all 0.3s ease; }
+        .footer-links a:hover { text-shadow: 0 0 10px rgba(124, 58, 237, 0.5); transform: translateY(-3px); }
+        @media (max-width: 768px) { .logo { font-size: 1.8rem; } h1 { font-size: 1.8rem; } }
+    </style>
+</head>
+<body>
+    <header>
+        <a href="index.html" class="logo">🎓 3D NCERT EXPLORER</a>
+        <a href="index.html" class="back-btn"><i class="fas fa-arrow-left"></i> Back</a>
+    </header>
+
+    <div class="container">
+        <h1>About Us</h1>
+        <p>Welcome to 3D NCERT Explorer, your gateway to interactive learning through immersive 3D diagrams and models.</p>
+        
+        <h2 style="font-size: 1.8rem; color: #7c3aed; margin-top: 2rem;">Our Mission</h2>
+        <p>We are dedicated to making science education more engaging, interactive, and accessible to students across India. Our platform combines cutting-edge 3D visualization technology with NCERT curriculum to create an innovative learning experience.</p>
+        
+        <h2 style="font-size: 1.8rem; color: #7c3aed; margin-top: 2rem;">What We Offer</h2>
+        <p><strong>Interactive 3D Models:</strong> Explore complex biological, physical, and chemical concepts through dynamic 3D diagrams.</p>
+        <p><strong>Complete Curriculum Coverage:</strong> Content aligned with NCERT textbooks for Classes 8-12.</p>
+        <p><strong>Easy Navigation:</strong> User-friendly interface designed for students of all technical backgrounds.</p>
+        <p><strong>Camera Scanning:</strong> Scan 2D diagrams from your textbook and explore their 3D representations.</p>
+        
+        <h2 style="font-size: 1.8rem; color: #7c3aed; margin-top: 2rem;">Our Vision</h2>
+        <p>To revolutionize science education by making complex concepts simple, visual, and memorable through immersive 3D technology.</p>
+    </div>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-links">
+                <a href="about.html">About Us</a>
+                <a href="contact.html">Contact</a>
+                <a href="privacy.html">Privacy Policy</a>
+                <a href="terms.html">Terms of Service</a>
+            </div>
+            <p style="color: rgba(0, 33, 71, 0.7);">© 2025 3D NCERT Explorer. All rights reserved. | Made with ❤️ for students</p>
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,1931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Human Heart 3D Diagram - 3D NCERT Explorer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --page-bg: radial-gradient(circle at top, #141829 0, #05060a 60%, #000 100%);
+            --accent: #ff4b7d;
+            --accent-secondary: #ff9f7b;
+            --accent-soft: rgba(255, 75, 125, 0.25);
+            --text-main: #f5f7ff;
+            --text-muted: #9aa0c2;
+            --chip-bg: rgba(9, 11, 25, 0.92);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--page-bg);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .page {
+            display: grid;
+            grid-template-rows: auto minmax(0, 1fr);
+            min-height: 100vh;
+        }
+
+        /* Simple settings icon (no panel) */
+        .page-settings-btn {
+            position: fixed;
+            top: 1.2rem;
+            right: 1.2rem;
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #7c3aed, #a78bfa);
+            color: #ffffff;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+            z-index: 40;
+            transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55), box-shadow 0.3s ease;
+        }
+
+        .page-settings-btn-icon {
+            font-size: 1.3rem;
+            transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .page-settings-btn:hover {
+            box-shadow: 0 14px 40px rgba(0, 0, 0, 1);
+            transform: translateY(-1px) scale(1.03);
+        }
+
+        .page-settings-btn.is-rotating .page-settings-btn-icon {
+            transform: rotate(180deg);
+        }
+
+        /* Settings panel (copied & simplified from index theme settings) */
+        .hh-settings-panel {
+            position: fixed;
+            top: 4.2rem;
+            right: 1.2rem;
+            width: 280px;
+            max-width: calc(100% - 2.4rem);
+            background: rgba(5, 8, 20, 0.96);
+            border-radius: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 18px 60px rgba(0, 0, 0, 0.95);
+            padding: 1.1rem 1.1rem 1.2rem;
+            transform: translateX(140%) scale(0.9);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            z-index: 39;
+        }
+
+        .hh-settings-panel.active {
+            opacity: 1;
+            transform: translateX(0) scale(1);
+            pointer-events: auto;
+        }
+
+        .hh-settings-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            color: var(--text-main);
+        }
+
+        .hh-settings-title span:first-child {
+            font-size: 1.1rem;
+        }
+
+        .hh-settings-section-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: var(--text-muted);
+            margin: 0.35rem 0 0.4rem;
+        }
+
+        .hh-theme-presets {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.5rem;
+            margin-bottom: 0.65rem;
+        }
+
+        .hh-theme-preset {
+            width: 100%;
+            aspect-ratio: 0.75;
+            border-radius: 11px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+
+        .hh-theme-preset:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.7);
+        }
+
+        .hh-theme-preset.active {
+            border-color: #ffffffaa;
+        }
+
+        .hh-theme-preset.active::after {
+            content: '✓';
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 1rem;
+            font-weight: 700;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+        }
+
+        .hh-gradient-creator {
+            border-radius: 14px;
+            padding: 0.55rem 0.6rem 0.75rem;
+            background: rgba(18, 22, 43, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            margin-top: 0.35rem;
+        }
+
+        .hh-color-picker-row {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.35rem;
+        }
+
+        .hh-color-picker-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            min-width: 52px;
+        }
+
+        .hh-color-picker-input {
+            flex: 1;
+            height: 32px;
+            border-radius: 10px;
+            border: none;
+            padding: 0;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        .hh-color-picker-input::-webkit-color-swatch-wrapper { padding: 0; }
+        .hh-color-picker-input::-webkit-color-swatch {
+            border: none;
+            border-radius: 10px;
+        }
+
+        .hh-gradient-preview {
+            height: 34px;
+            border-radius: 11px;
+            margin: 0.35rem 0 0.45rem;
+            box-shadow: inset 0 1px 6px rgba(0, 0, 0, 0.6);
+        }
+
+        .hh-apply-gradient-btn,
+        .hh-reset-theme-btn {
+            width: 100%;
+            border-radius: 999px;
+            border: none;
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 0.45rem 0.7rem;
+            cursor: pointer;
+            margin-top: 0.25rem;
+            font-family: inherit;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease, color 0.15s ease;
+        }
+
+        .hh-apply-gradient-btn {
+            background: linear-gradient(135deg, #ff4b7d, #ff9f7b);
+            color: #0b0b16;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.8);
+        }
+
+        .hh-apply-gradient-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 1);
+        }
+
+        .hh-reset-theme-btn {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: var(--text-muted);
+        }
+
+        .hh-reset-theme-btn:hover {
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        /* Header */
+        .page-header {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            backdrop-filter: blur(14px);
+            background: radial-gradient(circle at top left, rgba(255, 75, 125, 0.16), transparent 60%),
+                        linear-gradient(to bottom, rgba(5, 6, 12, 0.98), rgba(5, 6, 12, 0.92));
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 1.1rem clamp(1.25rem, 3vw, 2rem);
+            box-shadow: 0 18px 60px rgba(0, 0, 0, 0.85);
+            animation: slideDown 0.7s ease-out;
+        }
+
+        .page-header-inner {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.5rem;
+        }
+
+        .title-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+        }
+
+        .breadcrumb {
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.16em;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .breadcrumb a {
+            color: var(--text-muted);
+            text-decoration: none;
+            position: relative;
+        }
+
+        .breadcrumb a::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: -0.1rem;
+            width: 0;
+            height: 1px;
+            background: linear-gradient(90deg, #ff4b7d, #ff9f7b);
+            transition: width 0.25s ease;
+        }
+        .breadcrumb a:hover::after { width: 100%; }
+
+        .page-title {
+            font-size: clamp(1.5rem, 3vw, 2rem);
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            background: linear-gradient(135deg, #ff4b7d, #ff9f7b);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-meta {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-right: 60px;
+        }
+
+        .meta-chip {
+            padding: 0.4rem 0.9rem;
+            border-radius: 999px;
+            background: rgba(13, 16, 30, 0.94);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 0.75rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            color: var(--text-muted);
+            backdrop-filter: blur(16px);
+        }
+
+        .meta-chip.quiz-chip {
+            background: linear-gradient(135deg, #ff4b7d, #ff9f7b);
+            color: #ffffff;
+            box-shadow: 0 10px 30px rgba(255, 75, 125, 0.4);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 600;
+        }
+
+        .meta-chip.quiz-chip:hover {
+            box-shadow: 0 14px 40px rgba(255, 75, 125, 0.6);
+            transform: translateY(-2px) scale(1.03);
+        }
+
+        .meta-chip i { font-style: normal; }
+
+        .meta-chip .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #4ade80;
+            box-shadow: 0 0 8px rgba(74, 222, 128, 0.9);
+        }
+
+        /* Layout: viewer + details */
+        .diagram-layout {
+            max-width: 1600px;
+            margin: 1.5rem auto 1.8rem;
+            padding: 0 clamp(1.1rem, 3vw, 2rem) 2.4rem;
+            display: grid;
+            grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
+            gap: 2rem;
+            align-items: flex-start;
+            animation: fadeInUp 0.9s ease-out;
+        }
+
+        /* Viewer shell */
+        .viewer-shell {
+            position: relative;
+            border-radius: 22px;
+            overflow: hidden;
+            background: radial-gradient(circle at top, #20253a, #05060b 60%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 28px 80px rgba(0, 0, 0, 0.9);
+            transform-origin: center;
+            animation: scaleIn 0.7s ease-out;
+        }
+
+        .viewer-toolbar {
+            position: absolute;
+            inset: 0.9rem 0.9rem auto auto;
+            display: flex;
+            gap: 0.5rem;
+            justify-content: flex-end;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .pill-select {
+            position: relative;
+            border-radius: 999px;
+            overflow: hidden;
+            background: rgba(9, 11, 25, 0.96);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 14px 40px rgba(0, 0, 0, 0.75);
+            font-size: 0.78rem;
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.7rem;
+            color: var(--text-muted);
+        }
+
+        .pill-select label {
+            text-transform: uppercase;
+            letter-spacing: 0.16em;
+            font-weight: 600;
+            margin-right: 0.35rem;
+        }
+
+        .pill-select select {
+            background: transparent;
+            border: none;
+            color: var(--text-main);
+            font-size: 0.78rem;
+            padding: 0.3rem 0.6rem 0.3rem 0.4rem;
+            outline: none;
+            cursor: pointer;
+            appearance: none;
+        }
+
+        .pill-select::after {
+            content: "▾";
+            font-size: 0.6rem;
+            margin-left: 0.1rem;
+            opacity: 0.75;
+        }
+
+        .viewer-button {
+            width: 34px;
+            height: 34px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(9, 11, 25, 0.96);
+            color: var(--text-main);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.85rem;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.9);
+            transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+        }
+
+        .viewer-button:hover {
+            transform: translateY(-1px) scale(1.03);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 1);
+            border-color: rgba(255, 255, 255, 0.25);
+            background: rgba(16, 19, 40, 0.96);
+        }
+
+        .viewer-button:active { transform: translateY(1px) scale(0.96); }
+
+        /* Static image frame replacing 3D viewer */
+        .viewer-frame {
+            height: min(85vh, 900px);
+            min-height: 420px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at top, #20253a, #05060b 60%);
+        }
+        .viewer-placeholder-img {
+            display: none;
+        }
+        .sketchfab-embed-wrapper, .sketchfab-embed-wrapper iframe {
+            width: 100%;
+            height: 100%;
+            border: 0;
+            border-radius: 14px;
+        }
+
+        /* Details panel */
+        .details-panel {
+            border-radius: 22px;
+            background: radial-gradient(circle at top, rgba(255, 255, 255, 0.06), rgba(5, 6, 12, 0.98));
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 1.3rem 1.5rem 1.5rem;
+            box-shadow: 0 24px 70px rgba(0, 0, 0, 0.85);
+            transform-origin: top;
+            animation: fadeInRight 0.8s ease-out;
+        }
+
+        .details-tagline {
+            font-size: 0.8rem;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 0.35rem;
+        }
+
+        .details-heading {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.85rem;
+        }
+
+        .details-heading span {
+            color: var(--accent);
+        }
+
+        .details-grid {
+            display: grid;
+            gap: 0.9rem;
+            margin-bottom: 1.1rem;
+        }
+
+        .details-item-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+        }
+
+        .details-item-body {
+            font-size: 0.86rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .pill-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+        }
+
+        .pill {
+            padding: 0.24rem 0.7rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            background: var(--chip-bg);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: var(--text-muted);
+        }
+
+        .note-box {
+            margin-top: 0.9rem;
+            padding: 0.8rem 0.9rem;
+            border-radius: 1rem;
+            background: rgba(255, 75, 125, 0.08);
+            border: 1px dashed rgba(255, 75, 125, 0.65);
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        .note-box strong { color: var(--accent); }
+
+        /* AI Chatbot floating icon */
+        .chatbot-fab {
+            position: fixed;
+            right: 1.4rem;
+            bottom: 1.4rem;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: radial-gradient(circle at top, #ff9f7b, #ff4b7d);
+            box-shadow: 0 14px 40px rgba(0, 0, 0, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 40;
+            transform-origin: center;
+            animation: floatPulse 2.4s ease-in-out infinite;
+        }
+
+        .chatbot-fab::before {
+            content: "";
+            position: absolute;
+            inset: -2px;
+            border-radius: inherit;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            opacity: 0.85;
+        }
+
+        .chatbot-fab-icon { display:none; }
+        .chatbot-avatar { width: 54px; height: 54px; object-fit: cover; border-radius: 50%; animation: botFloat 3s ease-in-out infinite; }
+        @keyframes botFloat { 0%,100%{ transform: translateY(0);} 50%{ transform: translateY(-4px);} }
+
+        .chatbot-fab:hover {
+            animation-play-state: paused;
+            transform: translateY(-2px) scale(1.04);
+        }
+
+        /* Animations */
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(18px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInRight {
+            from { opacity: 0; transform: translateX(18px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes scaleIn {
+            from { opacity: 0; transform: scale(0.94); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        @keyframes floatPulse {
+            0%, 100% { transform: translateY(0) scale(1); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.95); }
+            50% { transform: translateY(-6px) scale(1.04); box-shadow: 0 24px 60px rgba(0, 0, 0, 1); }
+        }
+
+        /* Fullscreen styles for chatbot */
+        .chatbot-container.fullscreen {
+            width: 100vw !important;
+            height: 100vh !important;
+            max-width: 100vw !important;
+            max-height: 100vh !important;
+            min-width: 100vw !important;
+            min-height: 100vh !important;
+            border-radius: 0 !important;
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            right: 0 !important;
+            bottom: 0 !important;
+            resize: none !important;
+        }
+
+        .chatbot-container.fullscreen .chatbot-body {
+            height: calc(100vh - 120px) !important;
+        }
+
+        .chatbot-container.fullscreen .chatbot-settings-panel {
+            width: 300px !important;
+            max-height: 80vh !important;
+        }
+
+        /* Improve fullscreen button hover effect */
+        .chatbot-fullscreen-btn:hover {
+            background: rgba(255, 255, 255, 0.2) !important;
+            transform: scale(1.1);
+        }
+
+        /* Smooth transition for fullscreen mode */
+        .chatbot-container {
+            transition: all 0.3s ease;
+        }
+
+        @media (min-width: 1400px) {
+            .diagram-layout { max-width: 1800px; }
+            .viewer-frame { height: min(90vh, 1000px); }
+        }
+        @media (max-width: 1200px) {
+            .diagram-layout {
+                grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+                gap: 1.2rem;
+            }
+        }
+        @media (max-width: 960px) {
+            .diagram-layout {
+                grid-template-columns: minmax(0, 1fr);
+                margin-top: 1rem;
+            }
+            .viewer-frame { height: min(75vh, 720px); }
+        }
+
+        @media (max-width: 640px) {
+            .page-header-inner {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .header-meta { 
+                flex-wrap: wrap; 
+                margin-right: 0;
+            }
+        }
+    </style>
+<!-- Font Awesome for icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Settings Button and Panel -->
+    <button class="settings-btn" id="settingsBtn" title="Settings">
+        <i class="fas fa-cog"></i>
+    </button>
+    <div class="settings-panel" id="settingsPanel">
+        <h3 class="settings-title"><i class="fas fa-palette"></i> Theme Settings</h3>
+        <div class="settings-section">
+            <div class="settings-section-title">Preset Themes</div>
+            <div class="theme-presets">
+                <div class="theme-preset active" data-theme="default" style="background: linear-gradient(135deg, #7c3aed, #a78bfa);" title="Purple (Default)"></div>
+                <div class="theme-preset" data-theme="ocean" style="background: linear-gradient(135deg, #0077b6, #00b4d8);" title="Ocean Blue"></div>
+                <div class="theme-preset" data-theme="sunset" style="background: linear-gradient(135deg, #f72585, #b5179e);" title="Sunset Pink"></div>
+                <div class="theme-preset" data-theme="forest" style="background: linear-gradient(135deg, #2d6a4f, #40916c);" title="Forest Green"></div>
+                <div class="theme-preset" data-theme="fire" style="background: linear-gradient(135deg, #e63946, #f77f00);" title="Fire"></div>
+                <div class="theme-preset" data-theme="midnight" style="background: linear-gradient(135deg, #1a1a2e, #4a4e69);" title="Midnight"></div>
+                <div class="theme-preset" data-theme="gold" style="background: linear-gradient(135deg, #b8860b, #ffd700);" title="Gold"></div>
+                <div class="theme-preset" data-theme="teal" style="background: linear-gradient(135deg, #008080, #20b2aa);" title="Teal"></div>
+            </div>
+        </div>
+        <div class="settings-section">
+            <div class="settings-section-title">Create Custom Gradient</div>
+            <div class="gradient-creator">
+                <div class="color-picker-row">
+                    <span class="color-picker-label">Color 1:</span>
+                    <input type="color" class="color-picker-input" id="color1" value="#7c3aed">
+                </div>
+                <div class="color-picker-row">
+                    <span class="color-picker-label">Color 2:</span>
+                    <input type="color" class="color-picker-input" id="color2" value="#a78bfa">
+                </div>
+                <div class="gradient-preview" id="gradientPreview" style="background: linear-gradient(135deg, #7c3aed, #a78bfa);"></div>
+                <button class="apply-gradient-btn" id="applyGradient">
+                    <i class="fas fa-check"></i> Apply Theme
+                </button>
+                <button class="reset-btn" id="resetTheme">
+                    <i class="fas fa-undo"></i> Reset to Default
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="page-header">
+        <div class="page-header-inner">
+            <div class="title-group">
+                <div class="breadcrumb">
+                    <a href="index.html">Home</a>
+                    <span>/</span>
+                    <span>Popular Biology Diagrams</span>
+                    <span>/</span>
+                    <span>Human Heart</span>
+                </div>
+                <h1 class="page-title"><strong>HUMAN HEART</strong> – 3D NCERT DIAGRAM</h1>
+            </div>
+            <div class="header-meta">
+                <a href="human-heart-quiz.html" class="meta-chip quiz-chip" title="Take Quiz"><i class="fas fa-question-circle"></i><span>Quiz</span></a>
+                <div class="meta-chip"><span class="dot"></span><span>Real‑time 3D Viewer</span></div>
+                <div class="meta-chip"><i>10</i><span>Class</span></div>
+                <div class="meta-chip"><i>Biology</i></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Body: viewer + details -->
+    <main class="diagram-layout">
+        <section class="viewer-shell">
+                        <div class="viewer-frame">
+                <div class="sketchfab-embed-wrapper">
+                    <iframe title="Labelled 3d Animated Realistic Heart" loading="eager" frameborder="0" allowfullscreen mozallowfullscreen="true" webkitallowfullscreen="true" allow="autoplay; fullscreen; xr-spatial-tracking" xr-spatial-tracking execution-while-out-of-viewport execution-while-not-rendered web-share src="https://sketchfab.com/models/cc339417fcd745afafaa01623405b69a/embed?autostart=1&preload=1"></iframe>
+                    <p style="font-size: 13px; font-weight: normal; margin: 5px; color: #9aa0c2;">
+                        <a href="https://sketchfab.com/3d-models/labelled-3d-animated-realistic-heart-cc339417fcd745afafaa01623405b69a?utm_medium=embed&utm_campaign=share-popup&utm_content=cc339417fcd745afafaa01623405b69a" target="_blank" rel="nofollow" style="font-weight: 600; color: #1CAAD9;">Labelled 3d Animated Realistic Heart</a>
+                        by
+                        <a href="https://sketchfab.com/docjana?utm_medium=embed&utm_campaign=share-popup&utm_content=cc339417fcd745afafaa01623405b69a" target="_blank" rel="nofollow" style="font-weight: 600; color: #1CAAD9;">Anatomy by Doctor Jana</a>
+                        on
+                        <a href="https://sketchfab.com?utm_medium=embed&utm_campaign=share-popup&utm_content=cc339417fcd745afafaa01623405b69a" target="_blank" rel="nofollow" style="font-weight: 600; color: #1CAAD9;">Sketchfab</a>
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <aside class="details-panel">
+            <div class="details-tagline">KEY CONCEPTS COVERED</div>
+            <h2 class="details-heading">Double circulation, <span>chambers</span>, valves & major vessels</h2>
+
+            <div class="details-grid">
+                <div>
+                    <div class="details-item-title">What this 3D diagram shows</div>
+                    <p class="details-item-body">
+                        Explore a simplified NCERT‑aligned 3D model of human heart. Rotate, zoom and pan to clearly
+                        see the four chambers (right/left atria and ventricles), major blood vessels, and the overall
+                        path of oxygenated vs deoxygenated blood.
+                    </p>
+                </div>
+
+                <div>
+                    <div class="details-item-title">Core learning points</div>
+                    <ul class="details-item-body" style="padding-left: 1.1rem; list-style: disc;">
+                        <li>Four chambers: right/left atrium and right/left ventricle.</li>
+                        <li>Major vessels: aorta, pulmonary artery & vein, vena cavae.</li>
+                        <li>Concept of <strong>double circulation</strong> – pulmonary and systemic circuits.</li>
+                        <li>Direction of blood flow through valves: tricuspid, bicuspid (mitral), and semilunar valves.</li>
+                        <li>Difference between oxygenated and deoxygenated blood pathways.</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <div class="details-item-title">Best use for students</div>
+                    <p class="details-item-body">
+                        Use this viewer to revise the heart diagram before exams, understand textbook arrows and labels,
+                        practice drawing neat, exam‑ready diagrams, and visually connect theory to real structure.
+                    </p>
+                </div>
+
+                <div>
+                    <div class="details-item-title">Exam‑focused highlights</div>
+                    <div class="pill-row">
+                        <span class="pill">Label all 4 chambers</span>
+                        <span class="pill">Show blood flow direction</span>
+                        <span class="pill">Differentiate two circuits</span>
+                        <span class="pill">Neat, proportionate sketch</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="note-box">
+                <strong>Tip:</strong> On slower devices or mobile data, choose <em>Fast (Low)</em> quality for smoother
+                rotation. For screenshots and final revision, switch to <em>Crisp (High)</em>.
+            </div>
+        </aside>
+    </main>
+</div>
+
+<!-- AI Chatbot floating button -->
+<div class="chatbot-fab" id="chatbotFab" title="AI Study Assistant">
+    <img src="assets/images/chatbot-avatar.png" alt="Chatbot" class="chatbot-avatar" />
+</div>
+
+<!-- AI Chatbot modal -->
+<div id="chatbotModal" class="chatbot-modal" aria-hidden="true">
+    <div class="chatbot-modal-backdrop"></div>
+    <div class="chatbot-container" id="chatbotContainer">
+        <div class="chatbot-header">
+            <div class="chatbot-title">
+                <span class="chatbot-face">
+                    <img src="assets/images/chatbot-avatar.png" alt="Chatbot" class="chatbot-face-img"/>
+                    <span class="eye left"></span>
+                    <span class="eye right"></span>
+                    <span class="smile"></span>
+                </span>
+                Leo
+            </div>
+            <div class="chatbot-header-actions">
+                <button class="chatbot-fullscreen-btn" id="chatbotFullscreenBtn" title="Fullscreen"><i class="fas fa-expand"></i></button>
+                <button class="chatbot-settings-btn" id="chatbotSettingsBtn" title="Settings"><i class="fas fa-cog"></i></button>
+                <button class="chatbot-close" id="chatbotClose" title="Close"><i class="fas fa-times"></i></button>
+            </div>
+        </div>
+        <div class="chatbot-body" id="chatbotBody">
+            <div class="chatbot-message bot">
+                <div class="bubble">Hi! I can help you learn this Human Heart diagram. Pick a quick prompt below or ask anything.</div>
+            </div>
+            <div class="chatbot-suggestions">
+                <button class="suggestion">Explain this diagram</button>
+                <button class="suggestion">What are the 4 chambers?</button>
+                <button class="suggestion">Describe double circulation</button>
+                <button class="suggestion">What do the valves do?</button>
+            </div>
+        </div>
+        <div class="chatbot-input">
+            <input type="text" id="chatbotInput" placeholder="Type your question about the heart..." />
+            <button id="chatbotSend" title="Send"><i class="fas fa-paper-plane"></i></button>
+        </div>
+
+        <!-- Chatbot Settings Panel -->
+        <div id="chatbotSettingsPanel" class="chatbot-settings-panel">
+            <h3 class="chatbot-settings-title"><i class="fas fa-palette"></i> Chatbot Theme</h3>
+            <div class="chatbot-settings-section">
+                <div class="chatbot-settings-section-title">Popular Gradient Presets</div>
+                <div class="chatbot-gradient-presets">
+                    <div class="chatbot-gradient-preset active" data-gradient="default" style="background: linear-gradient(135deg, #12162b, #090919);" title="Default"></div>
+                    <div class="chatbot-gradient-preset" data-gradient="sunset" style="background: linear-gradient(135deg, #ff4b7d, #ff9f7b);" title="Sunset"></div>
+                    <div class="chatbot-gradient-preset" data-gradient="ocean" style="background: linear-gradient(135deg, #0077b6, #00b4d8);" title="Ocean"></div>
+                    <div class="chatbot-gradient-preset" data-gradient="forest" style="background: linear-gradient(135deg, #2d6a4f, #40916c);" title="Forest"></div>
+                    <div class="chatbot-gradient-preset" data-gradient="fire" style="background: linear-gradient(135deg, #e63946, #f77f00);" title="Fire"></div>
+                    <div class="chatbot-gradient-preset" data-gradient="midnight" style="background: linear-gradient(135deg, #1a1a2e, #4a4e69);" title="Midnight"></div>
+                    <div class="chatbot-gradient-preset" data-gradient="aurora" style="background: linear-gradient(135deg, #00d2ff, #3a47d5);" title="Aurora"></div>
+                    <div class="chatbot-gradient-preset" data-gradient="peach" style="background: linear-gradient(135deg, #ffecd2, #fcb69f);" title="Peach"></div>
+                    <div class="chatbot-gradient-preset" data-gradient="lavender" style="background: linear-gradient(135deg, #a18cd1, #fbc2eb);" title="Lavender"></div>
+                    <div class="chatbot-gradient-preset" data-gradient="mint" style="background: linear-gradient(135deg, #00b09b, #96c93d);" title="Mint"></div>
+                </div>
+            </div>
+            <div class="chatbot-settings-section">
+                <div class="chatbot-settings-section-title">Custom Colors</div>
+                <div class="chatbot-color-picker-row">
+                    <input type="color" class="chatbot-bg-color-picker" id="chatbotBgColor" value="#12162b">
+                    <input type="color" class="chatbot-text-color-picker" id="chatbotTextColor" value="#e8eaff">
+                </div>
+            </div>
+            <div class="chatbot-settings-section">
+                <button class="chatbot-apply-theme-btn" id="chatbotApplyTheme">Apply Theme</button>
+                <button class="chatbot-reset-theme-btn" id="chatbotResetTheme">Reset to Default</button>
+            </div>
+        </div>
+        
+        <!-- Resize handles -->
+        <div class="resize-handle resize-handle-n"></div>
+        <div class="resize-handle resize-handle-e"></div>
+        <div class="resize-handle resize-handle-s"></div>
+        <div class="resize-handle resize-handle-w"></div>
+        <div class="resize-handle resize-handle-ne"></div>
+        <div class="resize-handle resize-handle-se"></div>
+        <div class="resize-handle resize-handle-sw"></div>
+        <div class="resize-handle resize-handle-nw"></div>
+    </div>
+</div>
+
+<script>
+    // Apply theme to this page (similar to index.html theming)
+    // Make it globally accessible
+    window.applyHeartTheme = function(primary, secondary) {
+        const dynamicId = 'hh-dynamic-theme';
+        let styleEl = document.getElementById(dynamicId);
+        if (!styleEl) {
+            styleEl = document.createElement('style');
+            styleEl.id = dynamicId;
+            document.head.appendChild(styleEl);
+        }
+
+        styleEl.textContent = `
+            /* Body and page background */
+            body {
+                background: linear-gradient(135deg, ${primary}, ${secondary}) !important;
+            }
+            
+            /* Header styling */
+            .page-header {
+                background: radial-gradient(circle at top left, ${primary}33, transparent 60%),
+                            linear-gradient(to bottom, rgba(5, 6, 12, 0.98), rgba(5, 6, 12, 0.92)) !important;
+            }
+            
+            /* Title and text gradients */
+            .page-title {
+                background: linear-gradient(135deg, ${primary}, ${secondary}) !important;
+                -webkit-background-clip: text !important;
+                background-clip: text !important;
+                -webkit-text-fill-color: transparent !important;
+            }
+            
+            /* Breadcrumb links */
+            .breadcrumb a::after {
+                background: linear-gradient(90deg, ${primary}, ${secondary}) !important;
+            }
+            
+            /* Viewer shell */
+            .viewer-shell {
+                background: radial-gradient(circle at top, ${primary}33, #05060b 60%) !important;
+                border-color: ${primary}20 !important;
+            }
+            
+            /* Viewer buttons */
+            .viewer-button {
+                border-color: ${primary}30 !important;
+            }
+            .viewer-button:hover {
+                border-color: ${primary}60 !important;
+                background: ${primary}15 !important;
+            }
+            
+            /* Pill select */
+            .pill-select {
+                border-color: ${primary}20 !important;
+            }
+            
+            /* Details panel */
+            .details-panel {
+                border-color: ${primary}15 !important;
+            }
+            .details-heading span,
+            .note-box strong {
+                color: ${primary} !important;
+            }
+            
+            /* Note box */
+            .note-box {
+                background: ${primary}14 !important;
+                border-color: ${primary}a6 !important;
+            }
+            
+            /* Pills */
+            .pill {
+                border-color: ${primary}20 !important;
+            }
+            
+            /* Chatbot FAB */
+            .chatbot-fab {
+                background: radial-gradient(circle at top, ${secondary}, ${primary}) !important;
+                box-shadow: 0 14px 40px ${primary}90 !important;
+            }
+            .chatbot-fab:hover {
+                box-shadow: 0 18px 50px ${primary} !important;
+            }
+            
+            /* Settings button */
+            .page-settings-btn,
+            .settings-btn {
+                background: linear-gradient(135deg, ${primary}, ${secondary}) !important;
+                box-shadow: 0 10px 30px ${primary}80 !important;
+            }
+            .page-settings-btn:hover,
+            .settings-btn:hover {
+                box-shadow: 0 14px 40px ${primary} !important;
+            }
+            
+            /* Settings panel */
+            .hh-settings-panel,
+            .settings-panel {
+                border-color: ${primary}20 !important;
+            }
+            
+            /* Theme preset active state */
+            .hh-theme-preset.active,
+            .theme-preset.active {
+                border-color: ${primary} !important;
+            }
+            
+            /* Apply gradient button */
+            .hh-apply-gradient-btn,
+            .apply-gradient-btn {
+                background: linear-gradient(135deg, ${primary}, ${secondary}) !important;
+                box-shadow: 0 10px 24px ${primary}80 !important;
+            }
+            .hh-apply-gradient-btn:hover,
+            .apply-gradient-btn:hover {
+                box-shadow: 0 14px 30px ${primary} !important;
+            }
+            
+            /* Reset button */
+            .hh-reset-theme-btn,
+            .reset-btn {
+                border-color: ${primary}60 !important;
+                color: ${primary} !important;
+            }
+            .hh-reset-theme-btn:hover,
+            .reset-theme-btn:hover {
+                background: ${primary}10 !important;
+            }
+            
+            /* Chatbot modal */
+            .chatbot-message.user .bubble {
+                background: linear-gradient(135deg, ${primary}, ${secondary}) !important;
+            }
+            .chatbot-input button {
+                background: linear-gradient(135deg, ${primary}, ${secondary}) !important;
+            }
+            
+            /* Meta chips */
+            .meta-chip .dot {
+                background: ${secondary} !important;
+                box-shadow: 0 0 8px ${secondary}90 !important;
+            }
+        `;
+
+        // Persist theme for this page
+        localStorage.setItem('hhTheme', JSON.stringify({ primary, secondary }));
+    };
+    
+    // Load saved theme on page load
+    window.addEventListener('DOMContentLoaded', () => {
+        const saved = localStorage.getItem('hhTheme');
+        if (saved) {
+            try {
+                const { primary, secondary } = JSON.parse(saved);
+                window.applyHeartTheme(primary, secondary);
+            } catch (e) {
+                console.warn('Could not restore saved theme', e);
+            }
+        }
+    });
+</script>
+
+<script>
+// Injected styles for settings button and chatbot modal
+const settingsStyles = document.createElement('style');
+settingsStyles.textContent = `
+.settings-btn { position: fixed; top: 20px; right: 20px; width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #7c3aed, #a78bfa); border: none; color: white; font-size: 1.4rem; cursor: pointer; z-index: 1000; display: flex; align-items: center; justify-content: center; box-shadow: 0 5px 20px rgba(124, 58, 237, 0.4); transition: transform .5s cubic-bezier(.68,-.55,.265,1.55), box-shadow .3s ease; }
+.settings-btn:hover { box-shadow: 0 8px 30px rgba(124, 58, 237, 0.6); }
+.settings-btn.active { transform: rotate(180deg); }
+.settings-panel { position: fixed; top: 80px; right: 20px; width: 320px; max-height: calc(100vh - 100px); overflow-y: auto; background: rgba(5, 8, 20, 0.96); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,.2); z-index: 999; padding: 1.5rem; transform: translateX(400px) scale(.8); opacity: 0; transition: all .4s cubic-bezier(.68,-.55,.265,1.55); pointer-events: none; }
+.settings-panel.active { transform: translateX(0) scale(1); opacity: 1; pointer-events: all; }
+.settings-title { font-size: 1.3rem; font-weight: 700; color: #002147; margin-bottom: 1.5rem; display: flex; align-items: center; gap: .5rem; }
+.settings-section { margin-bottom: 1.5rem; }
+.settings-section-title { font-size: .9rem; font-weight: 600; color: rgba(0, 33, 71, .7); margin-bottom: .8rem; text-transform: uppercase; letter-spacing: 1px; }
+.theme-presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: .8rem; }
+.theme-preset { width: 100%; aspect-ratio: 1; border-radius: 12px; border: 3px solid transparent; cursor: pointer; transition: all .3s ease; position: relative; overflow: hidden; }
+.theme-preset:hover { transform: scale(1.1); box-shadow: 0 5px 15px rgba(0,0,0,.2); }
+.theme-preset.active { border-color: #333; }
+.gradient-creator { background: rgba(124, 58, 237, .05); border-radius: 15px; padding: 1rem; }
+.color-picker-row { display: flex; align-items: center; gap: 1rem; margin-bottom: .8rem; }
+.color-picker-label { font-size: .85rem; min-width: 80px; color: #002147; }
+.color-picker-input { flex: 1; height: 40px; border: none; border-radius: 10px; cursor: pointer; padding: 0; background: none; }
+.color-picker-input::-webkit-color-swatch-wrapper { padding: 0; }
+.color-picker-input::-webkit-color-swatch { border: none; border-radius: 10px; }
+.gradient-preview { height: 60px; border-radius: 12px; margin: 1rem 0; box-shadow: inset 0 2px 10px rgba(0,0,0,.1); }
+.apply-gradient-btn { width: 100%; padding: .8rem; background: linear-gradient(135deg, #7c3aed, #a78bfa); color: white; border: none; border-radius: 12px; font-weight: 600; cursor: pointer; transition: all .3s ease; font-family: 'Poppins', sans-serif; }
+.reset-btn { width: 100%; padding: .6rem; background: transparent; color: #7c3aed; border: 2px solid #7c3aed; border-radius: 12px; font-weight: 600; cursor: pointer; transition: all .3s ease; font-family: 'Poppins', sans-serif; margin-top: .5rem; }
+
+/* Chatbot modal styling */
+.chatbot-modal { position: fixed; inset: 0; z-index: 1100; display: none; }
+.chatbot-modal.active { display: block; }
+.chatbot-modal .chatbot-modal-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.6); opacity: 0; animation: backdropIn .35s ease forwards; }
+@keyframes backdropIn { to { opacity: 1; } }
+.chatbot-container { position: absolute; right: 20px; bottom: 20px; width: min(500px, calc(100% - 40px)); height: min(80vh, 700px); min-width: 350px; min-height: 450px; max-width: 900px; max-height: 95vh; background: linear-gradient(160deg, #12162b, #090919); border: 1px solid rgba(255,255,255,.1); border-radius: 16px; box-shadow: 0 30px 80px rgba(0,0,0,.75); transform-origin: bottom right; animation: chatIn .35s cubic-bezier(.2,.9,.2,1) forwards; resize: both; overflow: hidden; }
+@keyframes chatIn { from { transform: translateY(20px) scale(.92); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
+.chatbot-header { display: flex; align-items: center; justify-content: space-between; padding: .8rem 1rem; border-bottom: 1px solid rgba(255,255,255,.08); color: #fff; }
+.chatbot-title { font-weight: 700; letter-spacing: .02em; display: flex; align-items: center; gap: .6rem; }
+.chatbot-header-actions { display: flex; align-items: center; gap: .5rem; }
+.chatbot-fullscreen-btn, .chatbot-settings-btn { background: transparent; border: none; color: #fff; font-size: 1rem; cursor: pointer; padding: .2rem; border-radius: 4px; transition: background .2s ease; }
+.chatbot-fullscreen-btn:hover, .chatbot-settings-btn:hover { background: rgba(255,255,255,.1); }
+.chatbot-face { position: relative; width: 34px; height: 34px; border-radius: 50%; overflow: hidden; display: inline-block; }
+.chatbot-face-img { width:100%; height:100%; object-fit: cover; filter: drop-shadow(0 2px 6px rgba(0,0,0,.6)); }
+.chatbot-face .eye { position: absolute; top: 38%; width: 6px; height: 6px; background: #8bd3ff; border-radius: 50%; animation: blink 5s infinite; }
+.chatbot-face .eye.left { left: 34%; }
+.chatbot-face .eye.right { right: 34%; animation-delay: .2s; }
+.chatbot-face .smile { position: absolute; bottom: 26%; left: 50%; width: 12px; height: 6px; transform: translateX(-50%); border-bottom: 3px solid #8bd3ff; border-radius: 0 0 12px 12px; }
+@keyframes blink { 0%,4%,100%{ transform: scaleY(1);} 2%{ transform: scaleY(0.1);} 60%{ transform: scaleY(1);} }
+/* Wink occasionally */
+@keyframes wink { 0%, 92%, 100% { transform: scaleY(1);} 95% { transform: scaleY(0.1);} }
+.chatbot-face .eye.right { animation: blink 5s infinite, wink 12s infinite; }
+.chatbot-close { background: transparent; border: none; color: #fff; font-size: 1.1rem; cursor: pointer; }
+.chatbot-body { padding: 1rem; height: calc(100% - 116px); overflow: auto; }
+.chatbot-message { margin-bottom: .75rem; display: flex; }
+.chatbot-message .bubble { max-width: 85%; padding: .6rem .8rem; border-radius: 14px; line-height: 1.4; font-size: 1.1rem; font-weight: bold; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
+.chatbot-message.bot { justify-content: flex-start; }
+.chatbot-message.bot .bubble { background: linear-gradient(135deg, #2b2f55, #1a1d38); color: #e8eaff; border: 1px solid rgba(255,255,255,.08); }
+.chatbot-message.user { justify-content: flex-end; }
+.chatbot-message.user .bubble { background: linear-gradient(135deg, #ff4b7d, #ff9f7b); color: #111; }
+.chatbot-suggestions { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0 1rem; }
+.chatbot-suggestions .suggestion { padding: .35rem .6rem; border-radius: 999px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.06); color: #dfe3ff; cursor: pointer; font-size: .8rem; }
+.chatbot-input { display: flex; gap: .5rem; padding: .75rem 1rem 1rem; border-top: 1px solid rgba(255,255,255,.08); }
+.chatbot-input input { flex: 1; height: 40px; border-radius: 999px; border: 1px solid rgba(255,255,255,.15); background: rgba(0,0,0,.35); color: #fff; padding: 0 .9rem; outline: none; }
+.chatbot-input button { width: 44px; height: 40px; border-radius: 12px; border: 1px solid rgba(255,255,255,.18); background: linear-gradient(135deg, #ff4b7d, #ff9f7b); color: #0b0b16; cursor: pointer; }
+
+/* Chatbot Settings Panel */
+.chatbot-settings-panel {
+    position: absolute;
+    top: 60px;
+    right: 10px;
+    width: 250px;
+    background: rgba(18,22,43,.98);
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 12px;
+    padding: 1rem;
+    box-shadow: 0 10px 30px rgba(0,0,0,.5);
+    display: none;
+    z-index: 10;
+}
+.chatbot-settings-panel.active {
+    display: block;
+}
+.chatbot-settings-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.chatbot-settings-section {
+    margin-bottom: 1rem;
+}
+.chatbot-settings-section-title {
+    font-size: 0.8rem;
+    color: rgba(255,255,255,.7);
+    margin-bottom: 0.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+.chatbot-gradient-presets {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.3rem;
+    margin-bottom: 0.5rem;
+}
+.chatbot-gradient-preset {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 8px;
+    border: 2px solid transparent;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+.chatbot-gradient-preset:hover {
+    transform: scale(1.05);
+}
+.chatbot-gradient-preset.active {
+    border-color: #ffffffaa;
+}
+.chatbot-gradient-preset.active::after {
+    content: '✓';
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.7);
+}
+.chatbot-color-picker-row {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+.chatbot-bg-color-picker,
+.chatbot-text-color-picker {
+    width: 50%;
+    height: 30px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+.chatbot-apply-theme-btn,
+.chatbot-reset-theme-btn {
+    width: 100%;
+    padding: 0.4rem;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 0.5rem;
+    font-size: 0.8rem;
+}
+.chatbot-apply-theme-btn {
+    background: linear-gradient(135deg, #ff4b7d, #ff9f7b);
+    color: #111;
+}
+.chatbot-reset-theme-btn {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,.3);
+    color: #fff;
+}
+.chatbot-container.settings-open {
+    overflow: visible;
+}
+
+/* Resize handles */
+.resize-handle {
+    position: absolute;
+    background: transparent;
+    z-index: 1000;
+}
+.resize-handle-n {
+    top: 0;
+    left: 10px;
+    right: 10px;
+    height: 10px;
+    cursor: ns-resize;
+}
+.resize-handle-e {
+    top: 10px;
+    right: 0;
+    bottom: 10px;
+    width: 10px;
+    cursor: ew-resize;
+}
+.resize-handle-s {
+    bottom: 0;
+    left: 10px;
+    right: 10px;
+    height: 10px;
+    cursor: ns-resize;
+}
+.resize-handle-w {
+    top: 10px;
+    left: 0;
+    bottom: 10px;
+    width: 10px;
+    cursor: ew-resize;
+}
+.resize-handle-ne {
+    top: 0;
+    right: 0;
+    width: 10px;
+    height: 10px;
+    cursor: nesw-resize;
+}
+.resize-handle-se {
+    bottom: 0;
+    right: 0;
+    width: 10px;
+    height: 10px;
+    cursor: nwse-resize;
+}
+.resize-handle-sw {
+    bottom: 0;
+    left: 0;
+    width: 10px;
+    height: 10px;
+    cursor: nesw-resize;
+}
+.resize-handle-nw {
+    top: 0;
+    left: 0;
+    width: 10px;
+    height: 10px;
+    cursor: nwse-resize;
+}
+
+/* Resize handle visual feedback */
+.resize-handle:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+.resize-handle-n:hover, .resize-handle-s:hover {
+    background: linear-gradient(90deg, transparent 45%, rgba(255, 255, 255, 0.3) 50%, transparent 55%);
+}
+.resize-handle-e:hover, .resize-handle-w:hover {
+    background: linear-gradient(0deg, transparent 45%, rgba(255, 255, 255, 0.3) 50%, transparent 55%);
+}
+.resize-handle-ne:hover, .resize-handle-sw:hover {
+    background: linear-gradient(135deg, transparent 40%, rgba(255, 255, 255, 0.3) 50%, transparent 60%);
+}
+.resize-handle-se:hover, .resize-handle-nw:hover {
+    background: linear-gradient(45deg, transparent 40%, rgba(255, 255, 255, 0.3) 50%, transparent 60%);
+}
+
+/* Minimize button for chatbot */
+.chatbot-minimize-btn {
+    background: transparent;
+    border: none;
+    color: #fff;
+    font-size: 1rem;
+    cursor: pointer;
+    padding: .2rem;
+    border-radius: 4px;
+    transition: background .2s ease;
+}
+.chatbot-minimize-btn:hover {
+    background: rgba(255,255,255,.1);
+}
+
+/* Minimized chatbot */
+.chatbot-container.minimized {
+    width: 280px !important;
+    height: 60px !important;
+    min-width: 280px !important;
+    min-height: 60px !important;
+    max-width: 280px !important;
+    max-height: 60px !important;
+    resize: none !important;
+    overflow: hidden;
+}
+.chatbot-container.minimized .chatbot-body,
+.chatbot-container.minimized .chatbot-input,
+.chatbot-container.minimized .resize-handle {
+    display: none !important;
+}
+.chatbot-container.minimized .chatbot-header {
+    border-bottom: none;
+}
+.chatbot-container.minimized .chatbot-settings-panel {
+    display: none !important;
+}
+`;
+document.head.appendChild(settingsStyles);
+
+// Settings functionality (parity with index)
+(function(){
+  const settingsBtn = document.getElementById('settingsBtn');
+  const settingsPanel = document.getElementById('settingsPanel');
+  const themePresets = () => settingsPanel.querySelectorAll('.theme-preset');
+  const color1Input = document.getElementById('color1');
+  const color2Input = document.getElementById('color2');
+  const gradientPreview = document.getElementById('gradientPreview');
+  const applyGradientBtn = document.getElementById('applyGradient');
+  const resetThemeBtn = document.getElementById('resetTheme');
+
+  const themes = {
+    default: { primary: '#7c3aed', secondary: '#a78bfa' },
+    ocean: { primary: '#0077b6', secondary: '#00b4d8' },
+    sunset: { primary: '#f72585', secondary: '#b5179e' },
+    forest: { primary: '#2d6a4f', secondary: '#40916c' },
+    fire: { primary: '#e63946', secondary: '#f77f00' },
+    midnight: { primary: '#1a1a2e', secondary: '#4a4e69' },
+    gold: { primary: '#b8860b', secondary: '#ffd700' },
+    teal: { primary: '#008080', secondary: '#20b2aa' }
+  };
+
+  function applyTheme(primary, secondary){
+    if (window.applyHeartTheme) {
+      window.applyHeartTheme(primary, secondary);
+    }
+  }
+
+  if (settingsBtn) {
+    settingsBtn.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      settingsBtn.classList.toggle('active');
+      settingsPanel.classList.toggle('active');
+    });
+    document.addEventListener('click', (e)=>{
+      if (!settingsPanel.contains(e.target) && !settingsBtn.contains(e.target)) {
+        settingsBtn.classList.remove('active');
+        settingsPanel.classList.remove('active');
+      }
+    });
+  }
+
+  // Get all theme preset elements with the correct selector
+  const themePresetElements = settingsPanel.querySelectorAll('[data-theme]');
+  themePresetElements.forEach(preset => {
+    preset.addEventListener('click', function(){
+      themePresetElements.forEach(p => p.classList.remove('active'));
+      this.classList.add('active');
+      const themeName = this.dataset.theme;
+      const theme = themes[themeName];
+      if (theme) {
+        color1Input.value = theme.primary;
+        color2Input.value = theme.secondary;
+        updatePreview();
+        // Apply theme immediately to entire page
+        applyTheme(theme.primary, theme.secondary);
+        // Also apply to chatbot
+        if (window.applyChatbotTheme) {
+          window.applyChatbotTheme(theme.primary, theme.secondary);
+        }
+        localStorage.setItem('hhTheme', JSON.stringify({ primary: theme.primary, secondary: theme.secondary }));
+
+        // Add visual feedback
+        document.body.style.transition = 'background 0.3s ease';
+      }
+    });
+  });
+
+  function updatePreview(){
+    gradientPreview.style.background = `linear-gradient(135deg, ${color1Input.value}, ${color2Input.value})`;
+  }
+  function liveApply(){
+    updatePreview();
+    // Apply theme immediately as user changes colors
+    applyTheme(color1Input.value, color2Input.value);
+    localStorage.setItem('hhTheme', JSON.stringify({ primary: color1Input.value, secondary: color2Input.value }));
+  }
+  // Live preview as colors change
+  color1Input.addEventListener('input', liveApply);
+  color2Input.addEventListener('input', liveApply);
+  applyGradientBtn.addEventListener('click', ()=>{
+    const presetElements = settingsPanel.querySelectorAll('[data-theme]');
+    presetElements.forEach(p => p.classList.remove('active'));
+    applyTheme(color1Input.value, color2Input.value);
+    localStorage.setItem('hhTheme', JSON.stringify({ primary: color1Input.value, secondary: color2Input.value }));
+  });
+  resetThemeBtn.addEventListener('click', ()=>{
+    const d = themes.default;
+    color1Input.value = d.primary;
+    color2Input.value = d.secondary;
+    updatePreview();
+    const presetElements = settingsPanel.querySelectorAll('[data-theme]');
+    presetElements.forEach(p => p.classList.remove('active'));
+    settingsPanel.querySelector('[data-theme="default"]').classList.add('active');
+    applyTheme(d.primary, d.secondary);
+  });
+
+  const saved = localStorage.getItem('hhTheme');
+  if (saved) {
+    try { const { primary, secondary } = JSON.parse(saved); color1Input.value=primary; color2Input.value=secondary; updatePreview(); } catch(e){}
+  } else { updatePreview(); }
+})();
+
+// Chatbot modal behavior and API scaffolding
+(function(){
+  const fab = document.getElementById('chatbotFab');
+  const modal = document.getElementById('chatbotModal');
+  const closeBtn = document.getElementById('chatbotClose');
+  const settingsBtn = document.getElementById('chatbotSettingsBtn');
+  const fullscreenBtn = document.getElementById('chatbotFullscreenBtn');
+  const settingsPanel = document.getElementById('chatbotSettingsPanel');
+  const bgColorPicker = document.getElementById('chatbotBgColor');
+  const textColorPicker = document.getElementById('chatbotTextColor');
+  const applyThemeBtn = document.getElementById('chatbotApplyTheme');
+  const resetThemeBtn = document.getElementById('chatbotResetTheme');
+  const body = document.getElementById('chatbotBody');
+  const input = document.getElementById('chatbotInput');
+  const send = document.getElementById('chatbotSend');
+  const chatbotContainer = document.getElementById('chatbotContainer');
+
+  const chatbotGradients = {
+    default: { bgColor: '#12162b', textColor: '#e8eaff' },
+    sunset: { bgColor: '#ff4b7d', textColor: '#ffffff' },
+    ocean: { bgColor: '#0077b6', textColor: '#ffffff' },
+    forest: { bgColor: '#2d6a4f', textColor: '#ffffff' },
+    fire: { bgColor: '#e63946', textColor: '#ffffff' },
+    midnight: { bgColor: '#1a1a2e', textColor: '#ffffff' },
+    aurora: { bgColor: '#00d2ff', textColor: '#ffffff' },
+    peach: { bgColor: '#ffecd2', textColor: '#333333' },
+    lavender: { bgColor: '#a18cd1', textColor: '#ffffff' },
+    mint: { bgColor: '#00b09b', textColor: '#ffffff' }
+  };
+
+  const PRE_CONTEXT = `You are a helpful biology tutor. The user is viewing a Human Heart diagram (double circulation, chambers, valves, major vessels). Provide clear, exam-friendly explanations and steps. If asked to label, list bullet points. Use simple language for students.`;
+
+  function openModal(){ 
+    modal.classList.add('active'); 
+    // Reset fullscreen state when opening modal
+    updateFullscreenButton();
+  }
+  
+  function closeModal(){
+    modal.classList.remove('active');
+    settingsPanel.classList.remove('active');
+    // Exit fullscreen if it's active
+    if (document.fullscreenElement) {
+      document.exitFullscreen();
+    }
+  }
+
+  function toggleSettings(){
+    settingsPanel.classList.toggle('active');
+  }
+
+  function updateFullscreenButton() {
+    if (document.fullscreenElement) {
+      fullscreenBtn.innerHTML = '<i class="fas fa-compress"></i>';
+      fullscreenBtn.title = 'Exit Fullscreen';
+    } else {
+      fullscreenBtn.innerHTML = '<i class="fas fa-expand"></i>';
+      fullscreenBtn.title = 'Fullscreen';
+    }
+  }
+
+  function toggleFullscreen(){
+    if (!document.fullscreenElement) {
+      // Enter fullscreen mode for chatbot container
+      chatbotContainer.requestFullscreen().then(() => {
+        // Add fullscreen class for additional styling
+        chatbotContainer.classList.add('fullscreen');
+        updateFullscreenButton();
+      }).catch(err => {
+        console.error('Error attempting to enable fullscreen:', err);
+      });
+    } else {
+      // Exit fullscreen mode
+      document.exitFullscreen().then(() => {
+        // Remove fullscreen class
+        chatbotContainer.classList.remove('fullscreen');
+        updateFullscreenButton();
+      }).catch(err => {
+        console.error('Error attempting to exit fullscreen:', err);
+      });
+    }
+  }
+
+  // Listen for fullscreen change events
+  document.addEventListener('fullscreenchange', () => {
+    updateFullscreenButton();
+    if (!document.fullscreenElement) {
+      chatbotContainer.classList.remove('fullscreen');
+    }
+  });
+
+  document.addEventListener('fullscreenerror', (event) => {
+    console.error('Fullscreen error:', event);
+  });
+
+  window.applyChatbotTheme = function(bgColor, textColor){
+    const dynamicId = 'chatbot-dynamic-theme';
+    let styleEl = document.getElementById(dynamicId);
+    if (!styleEl) {
+      styleEl = document.createElement('style');
+      styleEl.id = dynamicId;
+      document.head.appendChild(styleEl);
+    }
+    styleEl.textContent = `
+      .chatbot-container { background: linear-gradient(160deg, ${bgColor}, ${bgColor}) !important; }
+      .chatbot-message.bot .bubble { background: linear-gradient(135deg, ${bgColor}, ${bgColor}) !important; color: ${textColor} !important; }
+      .chatbot-message.user .bubble { color: #111 !important; }
+      .chatbot-input input { color: ${textColor} !important; }
+      .chatbot-title { color: ${textColor} !important; }
+    `;
+    // Save to localStorage
+    localStorage.setItem('chatbotTheme', JSON.stringify({ bgColor, textColor }));
+  };
+
+  function resetChatbotTheme(){
+    bgColorPicker.value = '#12162b';
+    textColorPicker.value = '#e8eaff';
+    applyChatbotTheme('#12162b', '#e8eaff');
+    // Reset active gradient preset
+    gradientPresetElements.forEach(p => p.classList.remove('active'));
+    settingsPanel.querySelector('[data-gradient="default"]').classList.add('active');
+  }
+
+  fab.addEventListener('click', openModal);
+  closeBtn.addEventListener('click', closeModal);
+  settingsBtn.addEventListener('click', toggleSettings);
+  fullscreenBtn.addEventListener('click', toggleFullscreen);
+  modal.addEventListener('click', (e)=>{ 
+    if (e.target.classList.contains('chatbot-modal-backdrop')) closeModal(); 
+  });
+
+  // Close modal on Escape key
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal.classList.contains('active')) {
+      closeModal();
+    }
+  });
+
+  applyThemeBtn.addEventListener('click', () => {
+    applyChatbotTheme(bgColorPicker.value, textColorPicker.value);
+    settingsPanel.classList.remove('active');
+  });
+
+  resetThemeBtn.addEventListener('click', () => {
+    resetChatbotTheme();
+    settingsPanel.classList.remove('active');
+  });
+
+  // Load saved chatbot theme
+  const savedChatbotTheme = localStorage.getItem('chatbotTheme');
+  if (savedChatbotTheme) {
+    try {
+      const { bgColor, textColor } = JSON.parse(savedChatbotTheme);
+      bgColorPicker.value = bgColor;
+      textColorPicker.value = textColor;
+      applyChatbotTheme(bgColor, textColor);
+    } catch (e) {
+      console.warn('Could not restore saved chatbot theme', e);
+    }
+  }
+
+  function addMessage(role, text){
+    const wrap = document.createElement('div');
+    wrap.className = `chatbot-message ${role}`;
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble';
+    bubble.innerHTML = formatResponse(text);
+    wrap.appendChild(bubble);
+    body.appendChild(wrap);
+    body.scrollTop = body.scrollHeight;
+  }
+
+  function formatResponse(text){
+    // Basic markdown to HTML conversion
+    let html = text
+      // Bold
+      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+      // Italic
+      .replace(/\*(.*?)\*/g, '<em>$1</em>')
+      // Bullet lists
+      .replace(/^\* (.*)$/gm, '<li>$1</li>')
+      .replace(/^- (.*)$/gm, '<li>$1</li>')
+      // Numbered lists
+      .replace(/^\d+\. (.*)$/gm, '<li>$1</li>')
+      // Wrap consecutive list items
+      .replace(/(<li>.*<\/li>\n?)+/g, '<ul>$&</ul>')
+      // Line breaks
+      .replace(/\n/g, '<br>');
+    return html;
+  }
+
+  function setLoading(state){
+    if (state) {
+      const wrap = document.createElement('div');
+      wrap.className = 'chatbot-message bot';
+      wrap.id = 'bot-loading';
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+      bubble.textContent = 'Thinking…';
+      wrap.appendChild(bubble);
+      body.appendChild(wrap);
+      body.scrollTop = body.scrollHeight;
+    } else {
+      const el = document.getElementById('bot-loading');
+      el && el.remove();
+    }
+  }
+
+  async function callLLM(prompt){
+    // DeepSeek R1 API configuration
+    const API_URL = 'https://openrouter.ai/api/v1/chat/completions';
+    const API_KEY = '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';
+    const MODEL = 'deepseek/deepseek-r1:0528'; // DeepSeek R1 model
+
+    const messages = [
+      { role: 'system', content: PRE_CONTEXT },
+      { role: 'user', content: prompt }
+    ];
+
+    console.log('🔄 Making API call to DeepSeek...');
+    console.log('API URL:', API_URL);
+    console.log('Model:', MODEL);
+
+    try {
+      const resp = await fetch(API_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${API_KEY}`
+        },
+        body: JSON.stringify({ 
+          model: MODEL, 
+          messages, 
+          temperature: 0.7,
+          max_tokens: 2000
+        })
+      });
+      
+      console.log('Response status:', resp.status);
+      console.log('Response headers:', [...resp.headers.entries()]);
+      
+      if (!resp.ok) {
+        let errorData;
+        try {
+          errorData = await resp.json();
+          console.error('API Error Response:', errorData);
+        } catch {
+          const errorText = await resp.text();
+          console.error('API Error Text:', errorText);
+          errorData = { error: errorText };
+        }
+        throw new Error(`API returned ${resp.status}: ${errorData.error?.message || errorData.error || resp.statusText}`);
+      }
+      
+      const data = await resp.json();
+      console.log('✅ API Response received:', data);
+      
+      const content = data.choices?.[0]?.message?.content?.trim();
+      if (!content) {
+        console.error('No content in response:', data);
+        throw new Error('Empty response from API');
+      }
+      
+      return content;
+    } catch (error) {
+      console.error('❌ DeepSeek API Call Failed:', error);
+      console.error('Error type:', error.constructor.name);
+      console.error('Error message:', error.message);
+      throw error;
+    }
+  }
+
+  async function handlePrompt(text){
+    if (!text.trim()) return;
+    addMessage('user', text);
+    input.value = '';
+    setLoading(true);
+    try {
+      const answer = await callLLM(text);
+      setLoading(false);
+      addMessage('bot', answer);
+    } catch(e){
+      setLoading(false);
+      // Show detailed error message for debugging
+      const errorMsg = `❌ <strong>Error:</strong> ${e.message}<br><br>` +
+                       `<small>Check browser console (F12) for details.</small><br><br>` +
+                       `<strong>Common issues:</strong><br>` +
+                       `• API key may be invalid<br>` +
+                       `• Network/CORS issue<br>` +
+                       `• API endpoint may be incorrect`;
+      addMessage('bot', errorMsg);
+      console.error('Chatbot Error Details:', e);
+      console.error('Error Stack:', e.stack);
+    }
+  }
+
+  send.addEventListener('click', ()=> handlePrompt(input.value));
+  input.addEventListener('keydown', (e)=>{ if (e.key === 'Enter') handlePrompt(input.value); });
+  body.addEventListener('click', (e)=>{
+    const btn = e.target.closest('.suggestion');
+    if (btn) handlePrompt(btn.textContent);
+  });
+
+  // Handle gradient preset selection for chatbot
+  const gradientPresetElements = settingsPanel.querySelectorAll('[data-gradient]');
+  gradientPresetElements.forEach(preset => {
+    preset.addEventListener('click', function(){
+      gradientPresetElements.forEach(p => p.classList.remove('active'));
+      this.classList.add('active');
+      const gradientName = this.dataset.gradient;
+      const gradient = chatbotGradients[gradientName];
+      if (gradient) {
+        bgColorPicker.value = gradient.bgColor;
+        textColorPicker.value = gradient.textColor;
+        applyChatbotTheme(gradient.bgColor, gradient.textColor);
+      }
+    });
+  });
+
+  // Add minimize button to header actions
+  const minimizeBtn = document.createElement('button');
+  minimizeBtn.className = 'chatbot-minimize-btn';
+  minimizeBtn.title = 'Minimize';
+  minimizeBtn.innerHTML = '<i class="fas fa-minus"></i>';
+  document.querySelector('.chatbot-header-actions').insertBefore(
+    minimizeBtn, 
+    document.querySelector('.chatbot-close')
+  );
+
+  // Minimize functionality
+  minimizeBtn.addEventListener('click', () => {
+    chatbotContainer.classList.toggle('minimized');
+    // Update button icon
+    if (chatbotContainer.classList.contains('minimized')) {
+      minimizeBtn.innerHTML = '<i class="fas fa-expand"></i>';
+      minimizeBtn.title = 'Expand';
+    } else {
+      minimizeBtn.innerHTML = '<i class="fas fa-minus"></i>';
+      minimizeBtn.title = 'Minimize';
+    }
+  });
+
+  // Resize functionality
+  let isResizing = false;
+  let resizeDirection = '';
+  let startX, startY, startWidth, startHeight, startLeft, startTop;
+
+  // Get all resize handles
+  const resizeHandles = document.querySelectorAll('.resize-handle');
+
+  // Add event listeners to each resize handle
+  resizeHandles.forEach(handle => {
+    handle.addEventListener('mousedown', initResize);
+  });
+
+  function initResize(e) {
+    isResizing = true;
+    resizeDirection = e.target.className.replace('resize-handle resize-handle-', '');
+    
+    // Store initial positions and dimensions
+    startX = e.clientX;
+    startY = e.clientY;
+    startWidth = parseInt(window.getComputedStyle(chatbotContainer).width, 10);
+    startHeight = parseInt(window.getComputedStyle(chatbotContainer).height, 10);
+    startLeft = chatbotContainer.offsetLeft;
+    startTop = chatbotContainer.offsetTop;
+    
+    // Add global event listeners
+    document.addEventListener('mousemove', doResize);
+    document.addEventListener('mouseup', stopResize);
+    
+    // Prevent default behavior
+    e.preventDefault();
+  }
+
+  function doResize(e) {
+    if (!isResizing) return;
+    
+    const deltaX = e.clientX - startX;
+    const deltaY = e.clientY - startY;
+    
+    let newWidth = startWidth;
+    let newHeight = startHeight;
+    let newLeft = startLeft;
+    let newTop = startTop;
+    
+    // Calculate new dimensions based on resize direction
+    if (resizeDirection.includes('e')) {
+      newWidth = startWidth + deltaX;
+    }
+    if (resizeDirection.includes('w')) {
+      newWidth = startWidth - deltaX;
+      newLeft = startLeft + deltaX;
+    }
+    if (resizeDirection.includes('s')) {
+      newHeight = startHeight + deltaY;
+    }
+    if (resizeDirection.includes('n')) {
+      newHeight = startHeight - deltaY;
+      newTop = startTop + deltaY;
+    }
+    
+    // Apply minimum dimensions
+    newWidth = Math.max(350, newWidth);
+    newHeight = Math.max(450, newHeight);
+    
+    // Apply new dimensions
+    chatbotContainer.style.width = newWidth + 'px';
+    chatbotContainer.style.height = newHeight + 'px';
+    chatbotContainer.style.left = newLeft + 'px';
+    chatbotContainer.style.top = newTop + 'px';
+    
+    // Update chatbot body height
+    const headerHeight = document.querySelector('.chatbot-header').offsetHeight;
+    const inputHeight = document.querySelector('.chatbot-input').offsetHeight;
+    document.querySelector('.chatbot-body').style.height = (newHeight - headerHeight - inputHeight) + 'px';
+  }
+
+  function stopResize() {
+    isResizing = false;
+    
+    // Remove global event listeners
+    document.removeEventListener('mousemove', doResize);
+    document.removeEventListener('mouseup', stopResize);
+  }
+
+  // Make chatbot draggable
+  let isDragging = false;
+  let dragStartX, dragStartY, dragStartLeft, dragStartTop;
+
+  const chatbotHeader = document.querySelector('.chatbot-header');
+  
+  chatbotHeader.addEventListener('mousedown', initDrag);
+  
+  function initDrag(e) {
+    // Only allow dragging from the header, not from buttons
+    if (e.target.closest('button')) return;
+    
+    isDragging = true;
+    dragStartX = e.clientX;
+    dragStartY = e.clientY;
+    dragStartLeft = chatbotContainer.offsetLeft;
+    dragStartTop = chatbotContainer.offsetTop;
+    
+    // Add global event listeners
+    document.addEventListener('mousemove', doDrag);
+    document.addEventListener('mouseup', stopDrag);
+    
+    // Prevent default behavior
+    e.preventDefault();
+  }
+  
+  function doDrag(e) {
+    if (!isDragging) return;
+    
+    const deltaX = e.clientX - dragStartX;
+    const deltaY = e.clientY - dragStartY;
+    
+    // Calculate new position
+    let newLeft = dragStartLeft + deltaX;
+    let newTop = dragStartTop + deltaY;
+    
+    // Keep chatbot within viewport
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+    const chatbotWidth = chatbotContainer.offsetWidth;
+    const chatbotHeight = chatbotContainer.offsetHeight;
+    
+    newLeft = Math.max(0, Math.min(newLeft, viewportWidth - chatbotWidth));
+    newTop = Math.max(0, Math.min(newTop, viewportHeight - chatbotHeight));
+    
+    // Apply new position
+    chatbotContainer.style.left = newLeft + 'px';
+    chatbotContainer.style.top = newTop + 'px';
+    chatbotContainer.style.right = 'auto';
+    chatbotContainer.style.bottom = 'auto';
+  }
+  
+  function stopDrag() {
+    isDragging = false;
+    
+    // Remove global event listeners
+    document.removeEventListener('mousemove', doDrag);
+    document.removeEventListener('mouseup', stopDrag);
+  }
+})();
+</script>
+
+</body>
+</html>
